@@ -1,66 +1,187 @@
-
 using UnityEngine;
 
+[RequireComponent(typeof(SpriteRenderer))]
+[RequireComponent(typeof(Collider2D))]
 public class Checkpoint : MonoBehaviour
 {
-    [Header("Checkpoint Sprites")]
-    public Sprite checkpointIntacto;
+    [Header("Sprites do Checkpoint")]
+    [Tooltip("Sprite no início do jogo (checkpoint partido)")]
     public Sprite checkpointQuebrado;
+    [Tooltip("Sprite depois de carregar em E (checkpoint inteiro)")]
+    public Sprite checkpointIntacto;
+
+    [Header("Interação")]
+    public KeyCode teclaAtivar = KeyCode.E;
+    [Tooltip("Quantas baterias custa ativar este checkpoint")]
+    public int custoBaterias = 2;
+    [Tooltip("Arrasta para aqui a imagem TeclaE. O script cria o aviso automaticamente.")]
+    public Sprite spriteTecla;
+    [Tooltip("Tamanho da tecla no jogo")]
+    public float tamanhoTecla = 4f;
+    [Tooltip("Order in Layer da tecla (mais alto = mais à frente)")]
+    public int ordemTecla = -1;
+    [Tooltip("(Opcional) Objeto já feito para o aviso. Se vazio, é criado a partir da Sprite Tecla.")]
+    public GameObject avisoTecla;
+    [Tooltip("Distância da tecla acima do topo do checkpoint")]
+    public float alturaAviso = 0.3f;
+
+    [Header("Respawn")]
+    [Tooltip("Opcional: ponto exato onde o jogador renasce. Se vazio, usa a posição do checkpoint.")]
+    public Transform pontoRespawn;
+
+    [Header("Debug")]
+    public bool mostrarMensagens = true;
+
+    // Último checkpoint ativado (acessível a partir de qualquer script)
+    public static Vector3 ultimaPosicaoRespawn;
+    public static bool existeCheckpointAtivo = false;
 
     private SpriteRenderer spriteRenderer;
-    private bool activated = false;
+    private bool jogadorPerto = false;
+    private PlayerMovement jogador;
+    private bool ativado = false;
 
-    void Start()
+    void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
 
-        if (spriteRenderer == null)
-        {
-            Debug.LogError("Checkpoint precisa de um Sprite Renderer!");
-            return;
-        }
-
-        spriteRenderer.sprite = checkpointIntacto;
+        // Garante que o collider funciona como zona (trigger)
+        GetComponent<Collider2D>().isTrigger = true;
     }
 
-    // Jogador entra na zona
+    void Start()
+    {
+        // Começa PARTIDO. Se não puseste a sprite partida no Inspector, usa a que já está no objeto
+        if (checkpointQuebrado == null)
+            checkpointQuebrado = spriteRenderer.sprite;
+        else
+            spriteRenderer.sprite = checkpointQuebrado;
+
+        if (checkpointIntacto == null)
+            Debug.LogWarning("[Checkpoint] Falta arrastar a sprite inteira para o campo 'Checkpoint Intacto' no Inspector!", this);
+
+        // Cria o aviso da tecla automaticamente, se só deste a imagem
+        if (avisoTecla == null && spriteTecla != null)
+        {
+            avisoTecla = new GameObject("AvisoTecla");
+            avisoTecla.transform.SetParent(transform);
+            avisoTecla.AddComponent<SpriteRenderer>().sprite = spriteTecla;
+        }
+
+        if (avisoTecla != null)
+        {
+            // Mantém o mesmo tamanho, seja qual for a escala do checkpoint
+            float escalaPai = Mathf.Abs(transform.lossyScale.x);
+            if (escalaPai > 0f)
+                avisoTecla.transform.localScale = Vector3.one * (tamanhoTecla / escalaPai);
+        }
+        else
+        {
+            Debug.LogWarning("[Checkpoint] Arrasta a imagem TeclaE para o campo 'Sprite Tecla' para aparecer o aviso.", this);
+        }
+
+        // Põe o checkpoint ATRÁS do jogador
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+        {
+            SpriteRenderer playerSprite = player.GetComponent<SpriteRenderer>();
+            if (playerSprite != null)
+            {
+                spriteRenderer.sortingLayerID = playerSprite.sortingLayerID;
+                spriteRenderer.sortingOrder = playerSprite.sortingOrder - 1;
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[Checkpoint] Não encontrei nenhum objeto com a Tag 'Player'!", this);
+        }
+
+        // Ordem da tecla (campo 'Ordem Tecla' no Inspector)
+        if (avisoTecla != null)
+        {
+            SpriteRenderer avisoSprite = avisoTecla.GetComponent<SpriteRenderer>();
+            if (avisoSprite != null)
+            {
+                avisoSprite.sortingLayerID = spriteRenderer.sortingLayerID;
+                avisoSprite.sortingOrder = ordemTecla;
+            }
+        }
+
+        if (avisoTecla != null)
+        {
+            // Coloca a tecla centrada, logo acima do topo do checkpoint
+            Bounds b = spriteRenderer.bounds;
+            avisoTecla.transform.position = new Vector3(b.center.x, b.max.y + alturaAviso, transform.position.z);
+
+            avisoTecla.SetActive(false);
+        }
+    }
+
+    void Update()
+    {
+        if (jogadorPerto && !ativado && Input.GetKeyDown(teclaAtivar))
+        {
+            if (jogador == null)
+            {
+                AtivarCheckpoint();
+            }
+            else if (jogador.GastarBaterias(custoBaterias))
+            {
+                AtivarCheckpoint();
+                jogador.MostrarMensagem("Checkpoint ativado! (-" + custoBaterias + " baterias)");
+            }
+            else
+            {
+                jogador.MostrarMensagem("Precisas de " + custoBaterias + " baterias! (tens " + jogador.baterias + ")");
+            }
+        }
+    }
+
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
-        {
-            PlayerMovement player = other.GetComponent<PlayerMovement>();
+        if (mostrarMensagens)
+            Debug.Log("[Checkpoint] Entrou na zona: " + other.name + " | Tag: " + other.tag);
 
-            if (player != null)
-            {
-                player.EnterCheckpoint(this);
-            }
-        }
+        if (!other.CompareTag("Player")) return;
+
+        jogadorPerto = true;
+        jogador = other.GetComponent<PlayerMovement>();
+
+        if (mostrarMensagens && !ativado)
+            Debug.Log("[Checkpoint] Jogador perto. Carrega em " + teclaAtivar + " para ativar.");
+
+        if (avisoTecla != null && !ativado)
+            avisoTecla.SetActive(true);
     }
 
-    // Jogador sai da zona
     void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
-        {
-            PlayerMovement player = other.GetComponent<PlayerMovement>();
+        if (!other.CompareTag("Player")) return;
 
-            if (player != null)
-            {
-                player.ExitCheckpoint(this);
-            }
-        }
+        jogadorPerto = false;
+
+        if (avisoTecla != null)
+            avisoTecla.SetActive(false);
     }
 
-    // Ativar checkpoint
-    public void ActivateCheckpoint()
+    public void AtivarCheckpoint()
     {
-        if (activated || spriteRenderer == null)
-            return;
+        if (ativado) return;
 
-        activated = true;
+        ativado = true;
 
-        spriteRenderer.sprite = checkpointQuebrado;
+        // Depois de carregar em E fica INTEIRO
+        if (checkpointIntacto != null)
+            spriteRenderer.sprite = checkpointIntacto;
+        else
+            Debug.LogWarning("[Checkpoint] Ativado, mas não há sprite em 'Checkpoint Intacto'!", this);
 
-        Debug.Log("Checkpoint ativado!");
+        ultimaPosicaoRespawn = pontoRespawn != null ? pontoRespawn.position : transform.position;
+        existeCheckpointAtivo = true;
+
+        if (avisoTecla != null)
+            avisoTecla.SetActive(false);
+
+        Debug.Log("[Checkpoint] Checkpoint ativado em " + ultimaPosicaoRespawn);
     }
 }

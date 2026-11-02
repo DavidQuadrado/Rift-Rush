@@ -119,12 +119,12 @@ TextureImporter:
       name: Hurt2_0
       rect:
         serializedVersion: 2
-        x: 1
+        x: 2
         y: 0
-        width: 26
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 36
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -141,12 +141,12 @@ TextureImporter:
       name: Hurt2_1
       rect:
         serializedVersion: 2
-        x: 47
+        x: 48
         y: 0
-        width: 28
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 26
+        height: 36
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -163,7 +163,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 2e9faf185127bb247b4fc5cc9cbe6d40
     internalID: 0
     vertices: []
     indices: 
@@ -171,7 +171,9 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       Hurt2_0: -382968660655413204
       Hurt2_1: -5030892060436702370
