@@ -43,14 +43,41 @@ public class Laser : MonoBehaviour
     public float intervalo = 2f;
     [Tooltip("Segundos até ao primeiro disparo")]
     public float atrasoInicial = 1f;
-    [Tooltip("Opcional: objeto vazio de onde sai o laser. Se vazio, sai do centro da máquina.")]
+    [Header("Ponto de saída do laser")]
+    [Tooltip("Onde o laser nasce, em relação ao centro da máquina (X = lados, Y = cima/baixo). " +
+             "Aparece como um círculo amarelo na janela Scene.")]
+    public Vector2 pontoSaida = Vector2.zero;
+    [Tooltip("Opcional: em vez do ponto acima, usa a posição deste objeto (ex.: um objeto vazio filho da máquina)")]
     public Transform pontoDisparo;
+    [Tooltip("Ligado = o meio do desenho do laser fica exatamente no ponto de saída (ignora o pivot do sprite)")]
+    public bool centrarSprite = true;
+    [Tooltip("Empurra só o DESENHO do laser (X = lados, Y = cima/baixo), para acertar com o ponto amarelo " +
+             "quando a imagem do laser tem espaço vazio à volta.")]
+    public Vector2 ajusteDesenho = Vector2.zero;
+    [Tooltip("Segundos iniciais em que o laser anda SEM física (não bate em nada). 0 = física desde o início.")]
+    public float tempoSemFisica = 0.1f;
     [Tooltip("Ligado = o laser atravessa o Ground onde a máquina está pousada")]
     public bool atravessarChaoDaMaquina = true;
+
+    [Header("Layers do laser")]
+    [Tooltip("Layer de física do laser (nome como aparece em Layer, no topo do Inspector). Vazio = Default.")]
+    public string layerFisica = "";
+    [Tooltip("Sorting Layer do desenho do laser (nome como aparece no Sprite Renderer). Vazio = igual à máquina.")]
+    public string sortingLayer = "";
+    [Tooltip("Order in Layer do laser (maior = mais à frente)")]
+    public int ordemDesenho = 10;
+
+    [Header("Animação da máquina (Animator)")]
+    [Tooltip("Trigger do Animator que toca a animação de disparo")]
+    public string triggerDisparo = "Shot";
+    [Tooltip("Segundos entre começar a animação e o laser sair (para bater certo com o frame do tiro)")]
+    public float atrasoLaser = 0f;
 
     private float proximoDisparo;
     private SpriteRenderer meuSprite;
     private Transform jogador;
+    private Animator animator;
+    private bool temTriggerDisparo;
 
     // Ground onde a máquina está pousada (o laser ignora-o)
     [HideInInspector] public System.Collections.Generic.List<Collider2D> chaoIgnorado
@@ -66,6 +93,17 @@ public class Laser : MonoBehaviour
 
         if (spriteShot == null && spriteWay == null)
             Debug.LogWarning("[Laser] Falta arrastar os sprites do laser (Shot / Way / OnHit)!", this);
+
+        // Animator da máquina (opcional)
+        animator = GetComponent<Animator>();
+        if (animator != null && animator.runtimeAnimatorController != null && !string.IsNullOrEmpty(triggerDisparo))
+        {
+            foreach (AnimatorControllerParameter p in animator.parameters)
+                if (p.name == triggerDisparo) temTriggerDisparo = true;
+
+            if (!temTriggerDisparo)
+                Debug.LogWarning("[Laser] O Animator não tem o trigger '" + triggerDisparo + "'.", this);
+        }
     }
 
     // Procura os Ground que tocam na máquina
@@ -95,25 +133,62 @@ public class Laser : MonoBehaviour
             return;
 
         if (spriteShot != null || spriteWay != null)
-            Disparar();
+        {
+            // Animação de disparo da máquina
+            if (temTriggerDisparo)
+                animator.SetTrigger(triggerDisparo);
+
+            // O laser sai logo, ou um pouco depois para bater certo com a animação
+            if (atrasoLaser > 0f)
+                StartCoroutine(DispararDepois(atrasoLaser));
+            else
+                Disparar();
+        }
 
         proximoDisparo = Time.time + intervalo;
+    }
+
+    System.Collections.IEnumerator DispararDepois(float segundos)
+    {
+        yield return new WaitForSeconds(segundos);
+        Disparar();
     }
 
     void Disparar()
     {
         Vector2 dir = DirecaoVetor();
-        Vector3 origem = pontoDisparo != null ? pontoDisparo.position : transform.position;
+        Vector3 origem = Origem();
 
         GameObject laser = new GameObject("Laser");
         laser.transform.position = origem;
         laser.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
 
-        SpriteRenderer sr = laser.AddComponent<SpriteRenderer>();
-        if (meuSprite != null)
-        {
+        // O desenho fica num objeto filho, para poder ser centrado no ponto de saída
+        GameObject visual = new GameObject("Visual");
+        visual.transform.SetParent(laser.transform, false);
+
+        SpriteRenderer sr = visual.AddComponent<SpriteRenderer>();
+
+        // Sorting Layer (desenho)
+        if (!string.IsNullOrEmpty(sortingLayer))
+            sr.sortingLayerName = sortingLayer;
+        else if (meuSprite != null)
             sr.sortingLayerID = meuSprite.sortingLayerID;
-            sr.sortingOrder = meuSprite.sortingOrder + 1;
+        sr.sortingOrder = ordemDesenho;
+
+        // Layer de física
+        if (!string.IsNullOrEmpty(layerFisica))
+        {
+            int layer = LayerMask.NameToLayer(layerFisica);
+            if (layer >= 0)
+            {
+                laser.layer = layer;
+                visual.layer = layer;
+            }
+            else
+            {
+                Debug.LogWarning("[Laser] Não existe a layer '" + layerFisica + "'. Cria-a em Edit > Project Settings > Tags and Layers.", this);
+            }
         }
 
         BoxCollider2D col = laser.AddComponent<BoxCollider2D>();
@@ -121,14 +196,19 @@ public class Laser : MonoBehaviour
 
         Rigidbody2D rb = laser.AddComponent<Rigidbody2D>();
         rb.gravityScale = 0f;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate; // movimento suave
 
         TiroLaser tiro = laser.AddComponent<TiroLaser>();
         tiro.Iniciar(this, dir);
     }
 
+    // Ponto de onde o laser sai
     Vector3 Origem()
     {
-        return pontoDisparo != null ? pontoDisparo.position : transform.position;
+        if (pontoDisparo != null)
+            return pontoDisparo.position;
+
+        return transform.position + new Vector3(pontoSaida.x, pontoSaida.y, 0f);
     }
 
     Transform Jogador()
@@ -141,24 +221,33 @@ public class Laser : MonoBehaviour
         return jogador;
     }
 
-    // true se o Player está na zona à frente da máquina (na linha do laser)
+    // Retângulo à frente da máquina, na linha do laser
+    Bounds ZonaDetecao()
+    {
+        Vector3 dir = DirecaoVetor();
+        Vector3 centro = Origem() + dir * (alcance * 0.5f);
+        bool horizontal = Mathf.Abs(dir.x) > 0.5f;
+        Vector3 tamanho = horizontal
+            ? new Vector3(alcance, larguraDetecao, 1000f)
+            : new Vector3(larguraDetecao, alcance, 1000f);
+        return new Bounds(centro, tamanho);
+    }
+
+    // true se QUALQUER parte do Player está na linha do laser
+    // (ex.: com Direcao = Baixo, basta o Player estar por baixo da máquina, no mesmo eixo)
     bool JogadorNaLinha()
     {
         Transform j = Jogador();
         if (j == null) return false;
 
-        // Usa o meio do corpo do jogador
-        Vector2 posJogador = j.position;
+        Bounds corpo;
+        Collider2D colJogador = j.GetComponent<Collider2D>();
         SpriteRenderer srJogador = j.GetComponent<SpriteRenderer>();
-        if (srJogador != null) posJogador = srJogador.bounds.center;
+        if (srJogador != null) corpo = srJogador.bounds;
+        else if (colJogador != null) corpo = colJogador.bounds;
+        else corpo = new Bounds(j.position, Vector3.one * 0.5f);
 
-        Vector2 dir = DirecaoVetor();
-        Vector2 rel = posJogador - (Vector2)Origem();
-
-        float frente = Vector2.Dot(rel, dir);                        // distância à frente da máquina
-        float lado = Mathf.Abs(rel.x * dir.y - rel.y * dir.x);       // distância para o lado da linha
-
-        return frente >= 0f && frente <= alcance && lado <= larguraDetecao * 0.5f;
+        return ZonaDetecao().Intersects(corpo);
     }
 
     public Vector2 DirecaoVetor()
@@ -175,19 +264,21 @@ public class Laser : MonoBehaviour
     // Mostra a direção e o alcance na janela Scene
     void OnDrawGizmosSelected()
     {
-        Vector3 origem = pontoDisparo != null ? pontoDisparo.position : transform.position;
+        Vector3 origem = Origem();
         Gizmos.color = Color.red;
         Vector3 dir = DirecaoVetor();
         Gizmos.DrawLine(origem, origem + dir * alcance);
 
+        // Ponto de saída do laser
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(origem, 0.15f);
+        Gizmos.DrawLine(origem + Vector3.left * 0.25f, origem + Vector3.right * 0.25f);
+        Gizmos.DrawLine(origem + Vector3.down * 0.25f, origem + Vector3.up * 0.25f);
+
         // Zona de deteção: o Player tem de passar aqui dentro para a máquina disparar
-        Vector3 centro = origem + dir * (alcance * 0.5f);
-        bool horizontal = Mathf.Abs(dir.x) > 0.5f;
-        Vector3 tamanho = horizontal
-            ? new Vector3(alcance, larguraDetecao, 0f)
-            : new Vector3(larguraDetecao, alcance, 0f);
+        Bounds zona = ZonaDetecao();
         Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
-        Gizmos.DrawWireCube(centro, tamanho);
+        Gizmos.DrawWireCube(zona.center, new Vector3(zona.size.x, zona.size.y, 0f));
     }
 }
 
@@ -200,17 +291,21 @@ public class TiroLaser : MonoBehaviour
     private Rigidbody2D rb;
 
     private Vector3 origem;
+    private Vector2 velocidade;
     private float fimShot;
+    private float fimSemFisica;
     private bool emViagem = false;
     private bool acertou = false;
+    private bool fisicaLigada = false;
 
     public void Iniciar(Laser dono, Vector2 dir)
     {
         maquina = dono;
-        sr = GetComponent<SpriteRenderer>();
+        sr = GetComponentInChildren<SpriteRenderer>();
         col = GetComponent<BoxCollider2D>();
         rb = GetComponent<Rigidbody2D>();
         origem = transform.position;
+        velocidade = dir * maquina.velocidadeLaser;
 
         // Estado 1: SHOT
         if (maquina.spriteShot != null)
@@ -219,12 +314,37 @@ public class TiroLaser : MonoBehaviour
             MudarSprite(maquina.spriteWay, maquina.tamanhoWay);
         fimShot = Time.time + maquina.duracaoShot;
 
-        rb.linearVelocity = dir * maquina.velocidadeLaser;
+        // Primeiros instantes sem física: anda "à mão" e não bate em nada
+        if (maquina.tempoSemFisica > 0f)
+        {
+            rb.simulated = false;
+            fimSemFisica = Time.time + maquina.tempoSemFisica;
+        }
+        else
+        {
+            LigarFisica();
+        }
+    }
+
+    void LigarFisica()
+    {
+        fisicaLigada = true;
+        rb.simulated = true;
+        rb.position = transform.position;
+        rb.linearVelocity = velocidade;
     }
 
     void Update()
     {
         if (acertou || maquina == null) return;
+
+        // Sem física: move o laser diretamente
+        if (!fisicaLigada)
+        {
+            transform.position += (Vector3)(velocidade * Time.deltaTime);
+            if (Time.time >= fimSemFisica)
+                LigarFisica();
+        }
 
         // Estado 2: WAY
         if (!emViagem && Time.time >= fimShot)
@@ -292,11 +412,22 @@ public class TiroLaser : MonoBehaviour
         if (novo == null) return;
         sr.sprite = novo;
         transform.localScale = Vector3.one * tamanho;
+
+        // Centra o desenho no ponto do laser (o pivot do sprite deixa de importar)
+        bool centrar = maquina != null && maquina.centrarSprite;
+        Vector3 local = centrar ? -novo.bounds.center : Vector3.zero;
+
+        // Ajuste manual do desenho (em coordenadas do mundo: X = lados, Y = cima/baixo)
+        if (maquina != null && maquina.ajusteDesenho != Vector2.zero)
+            local += transform.InverseTransformVector(maquina.ajusteDesenho);
+
+        sr.transform.localPosition = local;
+
         // O collider acompanha o tamanho do novo sprite (só enquanto está ativo)
         if (col.enabled)
         {
             col.size = novo.bounds.size;
-            col.offset = novo.bounds.center;
+            col.offset = centrar ? Vector2.zero : (Vector2)novo.bounds.center;
         }
     }
 }

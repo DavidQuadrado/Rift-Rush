@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(Collider2D))]
@@ -9,6 +11,18 @@ public class Checkpoint : MonoBehaviour
     public Sprite checkpointQuebrado;
     [Tooltip("Sprite depois de carregar em E (checkpoint inteiro)")]
     public Sprite checkpointIntacto;
+
+    [Header("Animator")]
+    [Tooltip("Trigger do Animator que passa para a animação do checkpoint inteiro")]
+    public string triggerAtivar = "Fix";
+
+    [Header("Animações (só se NÃO usares um Animator Controller)")]
+    [Tooltip("Animação ANTES de ativar (ex.: cap_part)")]
+    public AnimationClip animacaoQuebrado;
+    [Tooltip("Animação DEPOIS de ativar (ex.: cap_int)")]
+    public AnimationClip animacaoIntacto;
+    [Tooltip("Velocidade da animação (1 = normal, 2 = duas vezes mais rápida)")]
+    public float velocidadeAnimacao = 1f;
 
     [Header("Interação")]
     public KeyCode teclaAtivar = KeyCode.E;
@@ -40,6 +54,10 @@ public class Checkpoint : MonoBehaviour
     private bool jogadorPerto = false;
     private PlayerMovement jogador;
     private bool ativado = false;
+    private Animator animator;
+    private PlayableGraph grafo;
+    private AnimationClipPlayable clipAtual;
+    private bool usaController = false;
 
     void Awake()
     {
@@ -57,8 +75,8 @@ public class Checkpoint : MonoBehaviour
         else
             spriteRenderer.sprite = checkpointQuebrado;
 
-        if (checkpointIntacto == null)
-            Debug.LogWarning("[Checkpoint] Falta arrastar a sprite inteira para o campo 'Checkpoint Intacto' no Inspector!", this);
+        if (checkpointIntacto == null && animacaoIntacto == null && GetComponent<Animator>() == null)
+            Debug.LogWarning("[Checkpoint] Falta a animação 'Animacao Intacto' (ou a sprite 'Checkpoint Intacto') no Inspector!", this);
 
         // Cria o aviso da tecla automaticamente, se só deste a imagem
         if (avisoTecla == null && spriteTecla != null)
@@ -115,6 +133,26 @@ public class Checkpoint : MonoBehaviour
 
             avisoTecla.SetActive(false);
         }
+
+        // Se o Animator tem um Controller com o trigger, é ele que manda nas animações
+        animator = GetComponent<Animator>();
+        usaController = TemTrigger(animator, triggerAtivar);
+
+        // Diagnóstico: diz na Console como o checkpoint vai animar
+        if (animator == null)
+            Debug.LogWarning("[Checkpoint] '" + name + "' NÃO tem componente Animator.", this);
+        else if (animator.runtimeAnimatorController == null)
+            Debug.LogWarning("[Checkpoint] '" + name + "' tem Animator mas o campo Controller está VAZIO.", this);
+        else if (!usaController)
+            Debug.LogWarning("[Checkpoint] O controller '" + animator.runtimeAnimatorController.name +
+                             "' não tem o trigger '" + triggerAtivar + "'.", this);
+        else
+            Debug.Log("[Checkpoint] OK: usa o controller '" + animator.runtimeAnimatorController.name +
+                      "' e o trigger '" + triggerAtivar + "'.", this);
+
+        // Senão, toca o Animation Clip do checkpoint partido
+        if (!usaController)
+            TocarAnimacao(animacaoQuebrado);
     }
 
     void Update()
@@ -135,6 +173,45 @@ public class Checkpoint : MonoBehaviour
                 jogador.MostrarMensagem("Precisas de " + custoBaterias + " baterias! (tens " + jogador.baterias + ")");
             }
         }
+
+        // A velocidade pode ser mudada no Inspector durante o jogo
+        if (usaController && animator != null)
+            animator.speed = velocidadeAnimacao;
+        else if (clipAtual.IsValid())
+            clipAtual.SetSpeed(velocidadeAnimacao);
+    }
+
+    // ---------- Animação (Animator + Animation Clip) ----------
+
+    // Toca um Animation Clip no Animator deste objeto (não precisa de Animator Controller)
+    void TocarAnimacao(AnimationClip clip)
+    {
+        if (clip == null) return;
+
+        if (animator == null)
+        {
+            animator = GetComponent<Animator>();
+            if (animator == null) animator = gameObject.AddComponent<Animator>();
+        }
+
+        if (grafo.IsValid()) grafo.Destroy();
+        clipAtual = AnimationPlayableUtilities.PlayClip(animator, clip, out grafo);
+        clipAtual.SetSpeed(velocidadeAnimacao);
+    }
+
+    // true se o Animator tem um Controller com este trigger
+    bool TemTrigger(Animator a, string nome)
+    {
+        if (a == null || a.runtimeAnimatorController == null || string.IsNullOrEmpty(nome))
+            return false;
+        foreach (AnimatorControllerParameter p in a.parameters)
+            if (p.name == nome) return true;
+        return false;
+    }
+
+    void OnDestroy()
+    {
+        if (grafo.IsValid()) grafo.Destroy();
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -171,10 +248,14 @@ public class Checkpoint : MonoBehaviour
         ativado = true;
 
         // Depois de carregar em E fica INTEIRO
-        if (checkpointIntacto != null)
+        if (usaController)
+            animator.SetTrigger(triggerAtivar);
+        else if (animacaoIntacto != null)
+            TocarAnimacao(animacaoIntacto);
+        else if (checkpointIntacto != null)
             spriteRenderer.sprite = checkpointIntacto;
         else
-            Debug.LogWarning("[Checkpoint] Ativado, mas não há sprite em 'Checkpoint Intacto'!", this);
+            Debug.LogWarning("[Checkpoint] Ativado, mas não há animação nem sprite do checkpoint inteiro!", this);
 
         ultimaPosicaoRespawn = pontoRespawn != null ? pontoRespawn.position : transform.position;
         existeCheckpointAtivo = true;

@@ -5,6 +5,7 @@ using UnityEngine;
 // 2) Depois anda para a frente e dá a volta quando chega ao fim do chão
 //    ou quando encontra um Portal ou Checkpoint.
 // 3) Se tocar no Player, o Player morre.
+// 4) As animações são 100% do Animator (o script não lhes mexe).
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(BoxCollider2D))]
 public class Trator : MonoBehaviour
@@ -63,7 +64,6 @@ public class Trator : MonoBehaviour
         // Se não há chão à frente, ou há um Portal/Checkpoint, dá a volta
         if (!PodeAndar(direcao))
         {
-            Debug.Log("[Trator] Dei a volta em x = " + transform.position.x.ToString("0.00"), this);
             direcao = -direcao;
 
             // Se também não pode andar para o outro lado, fica parado
@@ -89,7 +89,6 @@ public class Trator : MonoBehaviour
             Mover(Vector2.down * distancia);
             noChao = true;
             velocidadeQueda = 0f;
-            Debug.Log("[Trator] Aterrei no Ground.", this);
         }
         else
         {
@@ -127,8 +126,6 @@ public class Trator : MonoBehaviour
         foreach (Checkpoint c in FindObjectsByType<Checkpoint>(FindObjectsSortMode.None))
             lista.Add(c.gameObject);
         obstaculos = lista.ToArray();
-
-        Debug.Log("[Trator] Encontrei " + obstaculos.Length + " portais/checkpoints.", this);
     }
 
     // Vê se há um Portal ou Checkpoint logo à frente do robot

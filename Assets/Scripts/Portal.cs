@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 
 // Portal final do nível.
 // 1) O jogador chega perto e carrega em E com 2 baterias -> o portal é construído.
@@ -16,9 +18,25 @@ public class Portal : MonoBehaviour
     [Tooltip("Sprite depois de construir")]
     public Sprite portalConstruido;
 
+    [Header("Animator")]
+    [Tooltip("Trigger do Animator que passa para a animação do portal construído")]
+    public string triggerConstruir = "Fix";
+
+    [Header("Animações (só se NÃO usares um Animator Controller)")]
+    [Tooltip("Animação ANTES de construir (ex.: portal_part)")]
+    public AnimationClip animacaoPorConstruir;
+    [Tooltip("Animação DEPOIS de construir (ex.: port_int)")]
+    public AnimationClip animacaoConstruido;
+    [Tooltip("Velocidade da animação (1 = normal, 2 = duas vezes mais rápida)")]
+    public float velocidadeAnimacao = 1f;
+
     [Header("Aviso da tecla E")]
     public Sprite spriteTecla;
     public float tamanhoTecla = 4f;
+
+    [Header("Atravessar")]
+    [Tooltip("Segundos depois de construir até o portal deixar ser atravessado")]
+    public float tempoAteAtravessar = 3f;
 
     private SpriteRenderer spriteRenderer;
     private GameObject avisoTecla;
@@ -28,6 +46,12 @@ public class Portal : MonoBehaviour
     private bool construido = false;
     private bool jogoTerminou = false;
     private float ladoAoConstruir; // -1 = jogador à esquerda, 1 = à direita
+    private float podeAtravessarEm = 0f;
+    private bool avisouPronto = false;
+    private Animator animator;
+    private PlayableGraph grafo;
+    private AnimationClipPlayable clipAtual;
+    private bool usaController = false;
 
     void Awake()
     {
@@ -59,10 +83,41 @@ public class Portal : MonoBehaviour
             avisoTecla.transform.position = new Vector3(b.center.x, b.max.y + 0.3f, transform.position.z);
             avisoTecla.SetActive(false);
         }
+
+        // Se o Animator tem um Controller com o trigger, é ele que manda nas animações
+        animator = GetComponent<Animator>();
+        usaController = TemTrigger(animator, triggerConstruir);
+
+        // Diagnóstico: avisa na Console se falta alguma coisa
+        if (animator == null)
+            Debug.LogWarning("[Portal] '" + name + "' NÃO tem componente Animator.", this);
+        else if (animator.runtimeAnimatorController == null)
+            Debug.LogWarning("[Portal] '" + name + "' tem Animator mas o campo Controller está VAZIO.", this);
+        else if (!usaController)
+            Debug.LogWarning("[Portal] O controller '" + animator.runtimeAnimatorController.name +
+                             "' não tem o trigger '" + triggerConstruir + "'.", this);
+
+        // Senão, toca o Animation Clip do portal por construir
+        if (!usaController)
+            TocarAnimacao(animacaoPorConstruir);
     }
 
     void Update()
     {
+        // A velocidade pode ser mudada no Inspector durante o jogo
+        if (usaController && animator != null)
+            animator.speed = velocidadeAnimacao;
+        else if (clipAtual.IsValid())
+            clipAtual.SetSpeed(velocidadeAnimacao);
+
+        // Avisa quando o portal fica pronto a atravessar
+        if (construido && !avisouPronto && tempoAteAtravessar > 0f && Time.time >= podeAtravessarEm)
+        {
+            avisouPronto = true;
+            if (jogador != null)
+                jogador.MostrarMensagem("Portal pronto! Atravessa-o.");
+        }
+
         if (construido || !jogadorPerto || jogador == null)
             return;
 
@@ -75,11 +130,43 @@ public class Portal : MonoBehaviour
         }
     }
 
+    // ---------- Animação (Animator + Animation Clip) ----------
+
+    // Toca um Animation Clip no Animator deste objeto (não precisa de Animator Controller)
+    void TocarAnimacao(AnimationClip clip)
+    {
+        if (clip == null) return;
+
+        if (animator == null)
+        {
+            animator = GetComponent<Animator>();
+            if (animator == null) animator = gameObject.AddComponent<Animator>();
+        }
+
+        if (grafo.IsValid()) grafo.Destroy();
+        clipAtual = AnimationPlayableUtilities.PlayClip(animator, clip, out grafo);
+        clipAtual.SetSpeed(velocidadeAnimacao);
+    }
+
+    // true se o Animator tem um Controller com este trigger
+    bool TemTrigger(Animator a, string nome)
+    {
+        if (a == null || a.runtimeAnimatorController == null || string.IsNullOrEmpty(nome))
+            return false;
+        foreach (AnimatorControllerParameter p in a.parameters)
+            if (p.name == nome) return true;
+        return false;
+    }
+
     void Construir()
     {
         construido = true;
 
-        if (portalConstruido != null)
+        if (usaController)
+            animator.SetTrigger(triggerConstruir);
+        else if (animacaoConstruido != null)
+            TocarAnimacao(animacaoConstruido);
+        else if (portalConstruido != null)
             spriteRenderer.sprite = portalConstruido;
 
         if (avisoTecla != null)
@@ -88,7 +175,11 @@ public class Portal : MonoBehaviour
         // Guarda de que lado está o jogador, para saber quando o atravessa
         ladoAoConstruir = Mathf.Sign(jogador.transform.position.x - transform.position.x);
 
-        jogador.MostrarMensagem("Portal construído! Atravessa-o.");
+        podeAtravessarEm = Time.time + tempoAteAtravessar;
+        if (tempoAteAtravessar > 0f)
+            jogador.MostrarMensagem("Portal a ligar... espera " + tempoAteAtravessar + " segundos.", tempoAteAtravessar);
+        else
+            jogador.MostrarMensagem("Portal construído! Atravessa-o.");
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -106,8 +197,17 @@ public class Portal : MonoBehaviour
     {
         if (!construido || jogoTerminou || !other.CompareTag("Player")) return;
 
-        // Termina quando o jogador passa para o outro lado do centro do portal
         float ladoAgora = Mathf.Sign(other.transform.position.x - transform.position.x);
+
+        // Ainda não passou o tempo: o portal não deixa atravessar.
+        // Vai guardando o lado do jogador, para só contar uma travessia feita DEPOIS do tempo.
+        if (Time.time < podeAtravessarEm)
+        {
+            ladoAoConstruir = ladoAgora;
+            return;
+        }
+
+        // Termina quando o jogador passa para o outro lado do centro do portal
         if (ladoAgora != ladoAoConstruir)
             TerminarJogo();
     }
@@ -149,5 +249,6 @@ public class Portal : MonoBehaviour
     void OnDestroy()
     {
         Time.timeScale = 1f;
+        if (grafo.IsValid()) grafo.Destroy();
     }
 }

@@ -18,16 +18,24 @@ public class PlayerMovement : MonoBehaviour
     public string paramVelocidade = "Speed";
     [Tooltip("Trigger da animação de dano")]
     public string triggerDano = "Hurt";
+    [Tooltip("Trigger da 2.ª animação de dano (opcional, ex.: quando fica com a última vida)")]
+    public string triggerDano2 = "Hurt2";
+    [Tooltip("Ligado = usa a 2.ª animação de dano quando fica só com 1 vida. Desligado = alterna entre as duas.")]
+    public bool dano2NaUltimaVida = true;
     [Tooltip("Trigger da animação de morte")]
     public string triggerMorte = "Death";
-    [Tooltip("Trigger do 1.º salto")]
+    [Tooltip("Trigger do salto (usado no 1.º salto e no salto duplo)")]
     public string triggerSalto = "Jump";
-    [Tooltip("Trigger do salto duplo")]
-    public string triggerSaltoDuplo = "DoubleJump";
+    [Tooltip("Nome do ESTADO de salto no Animator (para recomeçar a animação no salto duplo)")]
+    public string estadoSalto = "Jump";
     [Tooltip("Trigger do dash")]
     public string triggerDash = "Dash";
-    [Tooltip("Parâmetro Bool: true quando está no chão")]
+    [Tooltip("Nome do ESTADO de dash no Animator. O dash começa logo, mesmo a meio de outra animação (ex.: salto).")]
+    public string estadoDash = "Dash";
+    [Tooltip("Parâmetro Bool (opcional): true quando está no chão")]
     public string paramNoChao = "Grounded";
+    [Tooltip("Mostra na Console cada animação de salto que é pedida")]
+    public bool debugAnimacoes = false;
 
     [Header("Controlos")]
     public KeyCode teclaEsquerda = KeyCode.A;
@@ -42,6 +50,8 @@ public class PlayerMovement : MonoBehaviour
     public int numeroSaltos = 2;
     [Tooltip("Tag dos objetos que contam como chão")]
     public string tagChao = "Ground";
+    [Tooltip("Tag das armadilhas: tocar num objeto com esta tag mata o jogador logo")]
+    public string tagArmadilha = "Trap";
 
     [Header("Habilidades (podem ser dadas por itens Key)")]
     [Tooltip("Desliga para o jogador começar SEM salto duplo e o ganhar com um item")]
@@ -102,7 +112,8 @@ public class PlayerMovement : MonoBehaviour
     private float nextDashTime = 0f;
 
     // Para não dar avisos se o Animator não tiver estes parâmetros
-    private bool temVelocidade, temDano, temMorte, temSalto, temSaltoDuplo, temDash, temNoChao;
+    private bool temVelocidade, temDano, temDano2, temMorte, temSalto, temDash, temNoChao;
+    private bool ultimoDanoFoi2 = false;
 
     // Posição inicial (usada se ainda não houver checkpoint ativo)
     private Vector3 startPosition;
@@ -132,13 +143,14 @@ public class PlayerMovement : MonoBehaviour
         if (tamanho > 0f)
             transform.localScale = new Vector3(tamanho, tamanho, 1f);
 
-        temVelocidade = TemParametro(paramVelocidade);
-        temDano = TemParametro(triggerDano);
-        temMorte = TemParametro(triggerMorte);
-        temSalto = TemParametro(triggerSalto);
-        temSaltoDuplo = TemParametro(triggerSaltoDuplo);
-        temDash = TemParametro(triggerDash);
-        temNoChao = TemParametro(paramNoChao);
+        // Procura cada parâmetro; se o nome do Inspector não existir, tenta nomes parecidos
+        temVelocidade = EncontrarParametro(ref paramVelocidade, true, "Speed", "speed", "Velocidade");
+        temDano       = EncontrarParametro(ref triggerDano, true, "Hurt", "hurt", "Dano");
+        temDano2      = EncontrarParametro(ref triggerDano2, false, "Hurt2", "Hurt_2", "hurt2");
+        temMorte      = EncontrarParametro(ref triggerMorte, true, "Death", "death", "Morte");
+        temSalto      = EncontrarParametro(ref triggerSalto, true, "Jump", "jump", "Salto");
+        temDash       = EncontrarParametro(ref triggerDash, true, "Dash", "dash");
+        temNoChao     = EncontrarParametro(ref paramNoChao, false, "Grounded", "IsGrounded", "NoChao");
 
         AtualizarVirar();
 
@@ -192,12 +204,13 @@ public class PlayerMovement : MonoBehaviour
                 ForceMode2D.Impulse
             );
 
-            // 1.º salto -> Jump, os seguintes -> DoubleJump
+            // Os dois saltos usam a animação Jump
             bool primeiroSalto = jumpsRemaining == SaltosPermitidos();
-            if (primeiroSalto && temSalto)
-                animator.SetTrigger(triggerSalto);
-            else if (!primeiroSalto && temSaltoDuplo)
-                animator.SetTrigger(triggerSaltoDuplo);
+            AnimarSalto();
+
+            if (debugAnimacoes)
+                Debug.Log("[Player] " + (primeiroSalto ? "1.º salto" : "Salto duplo")
+                          + " | parâmetro '" + triggerSalto + "' existe: " + temSalto, this);
 
             jumpsRemaining--;
             DefinirNoChao(false);
@@ -258,9 +271,50 @@ public class PlayerMovement : MonoBehaviour
             if (p.name == nome)
                 return true;
         }
-
-        Debug.LogWarning("[Player] O Animator não tem o parâmetro '" + nome + "'. Confirma o nome no Inspector.", this);
         return false;
+    }
+
+    // Usa o nome do Inspector; se não existir, experimenta os alternativos e corrige o campo
+    bool EncontrarParametro(ref string nome, bool obrigatorio, params string[] alternativos)
+    {
+        if (TemParametro(nome))
+            return true;
+
+        foreach (string alt in alternativos)
+        {
+            if (TemParametro(alt))
+            {
+                nome = alt;
+                return true;
+            }
+        }
+
+        if (obrigatorio)
+            Debug.LogWarning("[Player] O Animator não tem o parâmetro '" + nome + "'. Cria-o no Animator ou corrige o nome no Inspector.", this);
+        return false;
+    }
+
+    // Limpa triggers que ficaram "pendurados" (ex.: Jump carregado mas não usado)
+    void LimparTriggersSalto()
+    {
+        if (temSalto) animator.ResetTrigger(triggerSalto);
+    }
+
+    // Toca a animação de salto. Se já estiver no estado Jump (salto duplo), recomeça-a do início.
+    void AnimarSalto()
+    {
+        if (animator == null) return;
+
+        AnimatorStateInfo atual = animator.GetCurrentAnimatorStateInfo(0);
+        if (!string.IsNullOrEmpty(estadoSalto) && atual.IsName(estadoSalto))
+        {
+            animator.Play(atual.fullPathHash, 0, 0f);
+            if (temSalto) animator.ResetTrigger(triggerSalto);
+        }
+        else if (temSalto)
+        {
+            animator.SetTrigger(triggerSalto);
+        }
     }
 
     // Sem salto duplo só pode saltar 1 vez
@@ -286,8 +340,28 @@ public class PlayerMovement : MonoBehaviour
 
         nextDashTime = Time.time + dashCooldown;
 
-        if (temDash)
+        AnimarDash();
+    }
+
+    // O dash tem PRIORIDADE: salta logo para a animação de dash,
+    // sem esperar que o salto (ou outra transição) acabe.
+    void AnimarDash()
+    {
+        if (animator == null) return;
+
+        // Cancela pedidos de salto pendentes para não "roubarem" a vez
+        LimparTriggersSalto();
+
+        int hashDash = Animator.StringToHash(estadoDash);
+        if (!string.IsNullOrEmpty(estadoDash) && animator.HasState(0, hashDash))
+        {
+            animator.Play(hashDash, 0, 0f);
+            if (temDash) animator.ResetTrigger(triggerDash);
+        }
+        else if (temDash)
+        {
             animator.SetTrigger(triggerDash);
+        }
     }
 
     void DefinirNoChao(bool valor)
@@ -313,7 +387,17 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (temDano)
+        // Escolhe qual animação de dano usar
+        bool usar2;
+        if (!temDano2) usar2 = false;
+        else if (!temDano) usar2 = true;
+        else if (dano2NaUltimaVida) usar2 = vida == 1;
+        else usar2 = !ultimoDanoFoi2; // alterna
+        ultimoDanoFoi2 = usar2;
+
+        if (usar2)
+            animator.SetTrigger(triggerDano2);
+        else if (temDano)
             animator.SetTrigger(triggerDano);
     }
 
@@ -354,6 +438,10 @@ public class PlayerMovement : MonoBehaviour
     {
         get { return Mathf.Max(0f, nextDashTime - Time.time); }
     }
+
+    // Usado por armadilhas e outros scripts
+    public bool EstaEmDash { get { return isDashing; } }
+    public bool EstaMorto { get { return isDead; } }
 
     // true enquanto ainda há salto disponível (volta a true ao tocar no chão)
     public bool DoubleJumpDisponivel
@@ -466,19 +554,81 @@ public class PlayerMovement : MonoBehaviour
         isDead = false;
     }
 
+    // ---------- Chão ----------
+    // Só conta como "aterrar" quando toca no chão POR CIMA.
+    // Bater com a cabeça por baixo de uma plataforma ou encostar-se ao lado NÃO dá saltos de volta.
+
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag(tagChao))
-        {
-            jumpsRemaining = SaltosPermitidos();
-            DefinirNoChao(true);
-        }
+        VerificarArmadilha(collision.gameObject);
+        VerificarAterrar(collision);
+    }
+
+    void OnCollisionStay2D(Collision2D collision)
+    {
+        VerificarArmadilha(collision.gameObject);
+        // Para o caso de ter tocado primeiro de lado e depois ficar em cima
+        VerificarAterrar(collision);
+    }
+
+    // ---------- Armadilhas ----------
+    // Tocar em qualquer objeto com a tag das armadilhas (collider normal ou trigger) = morte instantânea
+
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        VerificarArmadilha(other.gameObject);
+    }
+
+    void OnTriggerStay2D(Collider2D other)
+    {
+        VerificarArmadilha(other.gameObject);
+    }
+
+    void VerificarArmadilha(GameObject obj)
+    {
+        if (isDead || string.IsNullOrEmpty(tagArmadilha))
+            return;
+
+        // Aceita "Trap", "trap", "TRAP"...
+        if (string.Equals(obj.tag, tagArmadilha, System.StringComparison.OrdinalIgnoreCase))
+            Die();
     }
 
     void OnCollisionExit2D(Collision2D collision)
     {
-        // Saiu do chão (caiu de uma plataforma)
+        // Saiu do chão (saltou ou caiu de uma plataforma)
         if (collision.gameObject.CompareTag(tagChao))
             DefinirNoChao(false);
+    }
+
+    void VerificarAterrar(Collision2D collision)
+    {
+        if (!collision.gameObject.CompareTag(tagChao))
+            return;
+
+        // Ainda a subir (acabou de saltar) -> não conta
+        if (rb.linearVelocity.y > 0.1f)
+            return;
+
+        if (!TocaPorCima(collision))
+            return;
+
+        if (jumpsRemaining != SaltosPermitidos())
+        {
+            jumpsRemaining = SaltosPermitidos();
+            LimparTriggersSalto();
+        }
+        DefinirNoChao(true);
+    }
+
+    // true se algum ponto de contacto está por baixo dos pés (a normal aponta para cima)
+    bool TocaPorCima(Collision2D collision)
+    {
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            if (collision.GetContact(i).normal.y > 0.5f)
+                return true;
+        }
+        return false;
     }
 }
