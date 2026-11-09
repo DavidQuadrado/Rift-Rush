@@ -46,6 +46,14 @@ public class HUD : MonoBehaviour
     public Color corNumero = Color.white;
     public Color corMensagem = Color.yellow;
 
+    [Header("Habilidades bloqueadas")]
+    [Tooltip("Ligado = o quadrado fica vazio até apanhar a habilidade. Desligado = mostra o ícone escurecido.")]
+    public bool esconderBloqueadas = true;
+    [Tooltip("Transparência do ícone bloqueado (só se 'Esconder Bloqueadas' estiver desligado)")]
+    [Range(0f, 1f)] public float alphaBloqueada = 0.15f;
+    [Tooltip("Efeito de 'pop' quando a habilidade é desbloqueada")]
+    public bool efeitoAoDesbloquear = true;
+
     // Sprites geradas
     private Sprite spriteCirculo;
     private Sprite spriteOrbe;
@@ -60,6 +68,10 @@ public class HUD : MonoBehaviour
     private Image iconeDash, cooldownDash;
     private TextMeshProUGUI segundosDash;
     private Image iconeDoubleJump, cooldownDoubleJump;
+
+    // Para o efeito de desbloquear
+    private bool tinhaDash, tinhaSaltoDuplo, primeiraVez = true;
+    private float popDashAte, popSaltoAte;
 
     private int ultimaVida = -1;
     private float flashVidaAte = 0f;
@@ -125,16 +137,50 @@ public class HUD : MonoBehaviour
             }
         }
 
+        // ----- Deteta quando uma habilidade é desbloqueada -----
+        bool temDash = jogador.podeDash;
+        bool temSaltoDuplo = jogador.podeSaltoDuplo;
+
+        if (!primeiraVez && efeitoAoDesbloquear)
+        {
+            if (temDash && !tinhaDash) popDashAte = Time.time + 0.4f;
+            if (temSaltoDuplo && !tinhaSaltoDuplo) popSaltoAte = Time.time + 0.4f;
+        }
+        tinhaDash = temDash;
+        tinhaSaltoDuplo = temSaltoDuplo;
+        primeiraVez = false;
+
         // ----- Dash -----
-        float fracDash = jogador.DashCooldownFracao;
-        cooldownDash.fillAmount = fracDash;
-        SetAlpha(iconeDash, fracDash > 0f ? 0.45f : 1f);
-        segundosDash.text = fracDash > 0f ? Mathf.CeilToInt(jogador.DashSegundosRestantes).ToString() : "";
+        if (temDash)
+        {
+            MostrarIcone(iconeDash, true);
+            float fracDash = jogador.DashCooldownFracao;
+            cooldownDash.fillAmount = fracDash;
+            SetAlpha(iconeDash, fracDash > 0f ? 0.45f : 1f);
+            segundosDash.text = fracDash > 0f ? Mathf.CeilToInt(jogador.DashSegundosRestantes).ToString() : "";
+        }
+        else
+        {
+            MostrarIcone(iconeDash, false);
+            cooldownDash.fillAmount = 0f;
+            segundosDash.text = "";
+        }
+        Pop(iconeDash, popDashAte);
 
         // ----- Salto duplo -----
-        bool djPronto = jogador.DoubleJumpDisponivel;
-        cooldownDoubleJump.fillAmount = djPronto ? 0f : 1f;
-        SetAlpha(iconeDoubleJump, djPronto ? 1f : 0.45f);
+        if (temSaltoDuplo)
+        {
+            MostrarIcone(iconeDoubleJump, true);
+            bool djPronto = jogador.DoubleJumpDisponivel;
+            cooldownDoubleJump.fillAmount = djPronto ? 0f : 1f;
+            SetAlpha(iconeDoubleJump, djPronto ? 1f : 0.45f);
+        }
+        else
+        {
+            MostrarIcone(iconeDoubleJump, false);
+            cooldownDoubleJump.fillAmount = 0f;
+        }
+        Pop(iconeDoubleJump, popSaltoAte);
 
         // ----- Mensagem -----
         string msg = jogador.MensagemAtual;
@@ -335,6 +381,41 @@ public class HUD : MonoBehaviour
         t.outlineWidth = 0.3f;
         t.outlineColor = Color.black;
         return t;
+    }
+
+    // Habilidade bloqueada: quadrado vazio (ou ícone muito escuro)
+    void MostrarIcone(Image icone, bool desbloqueada)
+    {
+        if (icone == null) return;
+
+        if (esconderBloqueadas)
+        {
+            if (icone.gameObject.activeSelf != desbloqueada)
+                icone.gameObject.SetActive(desbloqueada);
+        }
+        else
+        {
+            if (!icone.gameObject.activeSelf) icone.gameObject.SetActive(true);
+            if (!desbloqueada) SetAlpha(icone, alphaBloqueada);
+        }
+    }
+
+    // O ícone cresce e volta ao normal quando é desbloqueado
+    void Pop(Image icone, float ate)
+    {
+        if (icone == null) return;
+
+        float resta = ate - Time.time;
+        if (resta > 0f)
+        {
+            float k = 1f - resta / 0.4f;                 // 0 -> 1
+            float escala = 1f + Mathf.Sin(k * Mathf.PI) * 0.4f;
+            icone.rectTransform.localScale = Vector3.one * escala;
+        }
+        else
+        {
+            icone.rectTransform.localScale = Vector3.one;
+        }
     }
 
     void SetAlpha(Image img, float a)

@@ -1,0 +1,548 @@
+fileFormatVersion: 2
+guid: 2e3a797a15c066742b77fb9b66bf3517
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2866580008070447229
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_0"
+  - first:
+      213: 4330900133538280546
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_1"
+  - first:
+      213: -2592155511243411754
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_2"
+  - first:
+      213: -8166631090928672812
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_3"
+  - first:
+      213: -7087989593259950292
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_4"
+  - first:
+      213: -9095857340679323484
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_5"
+  - first:
+      213: -1458748242523226676
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_6"
+  - first:
+      213: -2623901245717764187
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_7"
+  - first:
+      213: -834668003264135731
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_8"
+  - first:
+      213: 7609550513238030074
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_9"
+  - first:
+      213: -1557573258010453362
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_10"
+  - first:
+      213: 9078582249418841700
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_11"
+  - first:
+      213: 2509273124799287858
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_12"
+  - first:
+      213: 512575602966857163
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_13"
+  - first:
+      213: 5430125990869192873
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_14"
+  - first:
+      213: -1776923356814930219
+    second: "Tr\xEAs Est\xE1gios de um Disparo Laser_15"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: lasers_0
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 161
+        width: 475
+        height: 276
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd0f36fe24f6718488e6029fab3350e6
+      internalID: 1846909756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_1
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 422
+        width: 209
+        height: 193
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bea224f90e7feb842b665524a699faac
+      internalID: -1392059817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_2
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 145
+        width: 547
+        height: 476
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3391269cdb4dc624cb855117228ff28c
+      internalID: -622118492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_3
+      rect:
+        serializedVersion: 2
+        x: 1294
+        y: 442
+        width: 52
+        height: 74
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fc30071eda2dbf4a94c15793c76f6c3
+      internalID: 1124055217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_4
+      rect:
+        serializedVersion: 2
+        x: 1361
+        y: 273
+        width: 196
+        height: 194
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82a9286a6e7654e458be6e9b0078850d
+      internalID: -1029502473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_5
+      rect:
+        serializedVersion: 2
+        x: 1674
+        y: 161
+        width: 404
+        height: 393
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88c26e2fde15a444e8d1cf016d3b3ac8
+      internalID: -1501485483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_6
+      rect:
+        serializedVersion: 2
+        x: 1931
+        y: 499
+        width: 34
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 074421a7f637e8d4fb4cc02d32fd9108
+      internalID: 611130719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_7
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 398
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 568624510ae098c42bf6432d89a62b5d
+      internalID: 1382749995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_8
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 370
+        width: 21
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41d8148be7917b34984739939cf5a8da
+      internalID: -1696356298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_9
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 367
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7751c7de5d9c714418c1a78ad4f771c6
+      internalID: -1389565866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_10
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 322
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7ceb894cd59ed446ad5ec1cb4862c67
+      internalID: 1720595343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_11
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 324
+        width: 4
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b81e133db9fede4c9bf6a3ddcb91895
+      internalID: 1842029884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_12
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 314
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3dd48ac3b6821a40a155f6e4b42bcd6
+      internalID: -1988971144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_13
+      rect:
+        serializedVersion: 2
+        x: 1819
+        y: 254
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1d3c949557b0694e8dd424cd8432aa7
+      internalID: -2097029028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_14
+      rect:
+        serializedVersion: 2
+        x: 2088
+        y: 269
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bdcd4a89b132ae45bc4bb19343f0ad4
+      internalID: 766832469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lasers_15
+      rect:
+        serializedVersion: 2
+        x: 1272
+        y: 241
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d40580dd56377d4418dd80a3c28a0dbf
+      internalID: 1386148821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e9e4fb66cf23f0b46b579eebfad82482
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      lasers_0: 1846909756
+      lasers_1: -1392059817
+      lasers_10: 1720595343
+      lasers_11: 1842029884
+      lasers_12: -1988971144
+      lasers_13: -2097029028
+      lasers_14: 766832469
+      lasers_15: 1386148821
+      lasers_2: -622118492
+      lasers_3: 1124055217
+      lasers_4: -1029502473
+      lasers_5: -1501485483
+      lasers_6: 611130719
+      lasers_7: 1382749995
+      lasers_8: -1696356298
+      lasers_9: -1389565866
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
