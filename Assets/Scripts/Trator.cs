@@ -3,7 +3,7 @@ using UnityEngine;
 // Põe este script no robot/trator.
 // 1) No início do jogo cai até tocar no chão (Tag "Ground").
 // 2) Depois anda para a frente e dá a volta quando chega ao fim do chão
-//    ou quando encontra um Portal ou Checkpoint.
+//    ou quando encontra um Portal, um Checkpoint ou uma Parede.
 // 3) Se tocar no Player, o Player morre.
 // 4) As animações são 100% do Animator (o script não lhes mexe).
 [RequireComponent(typeof(SpriteRenderer))]
@@ -137,6 +137,13 @@ public class Trator : MonoBehaviour
         Bounds zona = new Bounds(
             new Vector3(frente + dir * distanciaObstaculo * 0.5f, b.center.y, transform.position.z),
             new Vector3(distanciaObstaculo, b.size.y * 0.8f, 100f));
+
+        // Paredes (Tilemap "Paredes" com o componente Parede): dá a volta em vez de entrar nelas
+        foreach (Collider2D c in Physics2D.OverlapBoxAll(zona.center, new Vector2(zona.size.x, zona.size.y), 0f))
+        {
+            if (c != null && c.GetComponentInParent<Parede>() != null)
+                return true;
+        }
 
         foreach (GameObject obj in obstaculos)
         {
