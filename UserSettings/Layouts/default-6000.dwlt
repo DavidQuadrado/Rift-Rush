@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 1920
     height: 989
   m_ShowMode: 4
-  m_Title: Game
+  m_Title: Project
   m_RootView: {fileID: 6}
   m_MinSize: {x: 875, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
@@ -69,8 +69,8 @@ MonoBehaviour:
     y: 0
     width: 454
     height: 933
-  m_MinSize: {x: 276, y: 76}
-  m_MaxSize: {x: 4001, y: 4026}
+  m_MinSize: {x: 275, y: 50}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 16}
   m_Panes:
   - {fileID: 16}
@@ -321,7 +321,7 @@ MonoBehaviour:
     m_DynamicPanelBehavior: 0
   m_LockTracker:
     m_IsLocked: 0
-  m_LastSelectedObjectID: 48530
+  m_LastSelectedObjectID: 0
 --- !u!114 &13
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -815,13 +815,12 @@ MonoBehaviour:
   m_FolderTreeState:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs:
-    - m_Data: 49854
+    - m_Data: 50256
     m_LastClickedID:
-      m_Data: 49854
+      m_Data: 50256
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 49576
-    - m_Data: 49578
+    - m_Data: 49978
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -854,8 +853,8 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 49576
-    - m_Data: 49578
+    - m_Data: 49978
+    - m_Data: 49980
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -882,10 +881,9 @@ MonoBehaviour:
       m_Icon: {fileID: 0}
       m_ResourceFile: 
   m_ListAreaState:
-    m_SelectedInstanceIDs:
-    - m_Data: 48530
-    m_LastClickedInstanceID: 48530
-    m_HadKeyboardFocusLastEvent: 0
+    m_SelectedInstanceIDs: []
+    m_LastClickedInstanceID: 0
+    m_HadKeyboardFocusLastEvent: 1
     m_ExpandedInstanceIDs:
     - m_Data: 53728
     - m_Data: 53698
@@ -963,7 +961,7 @@ MonoBehaviour:
     m_ControlHash: -371814159
     m_PrefName: Preview_InspectorPreview
   m_LastInspectedObjectInstanceID: -1
-  m_LastVerticalScrollValue: 216
+  m_LastVerticalScrollValue: 0
   m_GlobalObjectId: 
   m_InspectorMode: 0
   m_LockTracker:
@@ -1010,18 +1008,50 @@ MonoBehaviour:
   m_SceneHierarchy:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
-      m_SelectedIDs:
-      - m_Data: 48530
+      m_SelectedIDs: []
       m_LastClickedID:
-        m_Data: 48530
+        m_Data: 0
       m_ExpandedIDs:
-      - m_Data: -1356
-      - m_Data: 48406
-      - m_Data: 48838
+      - m_Data: -86216
+      - m_Data: -86036
+      - m_Data: -84956
+      - m_Data: -82942
+      - m_Data: -82922
+      - m_Data: -82164
+      - m_Data: -82130
+      - m_Data: -80264
+      - m_Data: -64350
+      - m_Data: -62480
+      - m_Data: -41210
+      - m_Data: -38706
+      - m_Data: -37952
+      - m_Data: -35458
+      - m_Data: -29384
+      - m_Data: -28630
+      - m_Data: -26136
+      - m_Data: -22714
+      - m_Data: -18756
+      - m_Data: -18582
+      - m_Data: -16636
+      - m_Data: -16622
+      - m_Data: -16434
+      - m_Data: -15452
+      - m_Data: -15112
+      - m_Data: -14210
+      - m_Data: -14038
+      - m_Data: -9388
+      - m_Data: -9386
+      - m_Data: -8972
+      - m_Data: -8218
+      - m_Data: -5796
+      - m_Data: -2310
+      - m_Data: 61894
+      - m_Data: 64368
+      - m_Data: 77604
       m_RenameOverlay:
         m_UserAcceptedRename: 0
-        m_Name: 
-        m_OriginalName: 
+        m_Name: PauseMenu
+        m_OriginalName: PauseMenu
         m_EditFieldRect:
           serializedVersion: 2
           x: 0
@@ -1029,10 +1059,10 @@ MonoBehaviour:
           width: 0
           height: 0
         m_UserData:
-          m_Data: 0
+          m_Data: -9604
         m_IsWaitingForDelay: 0
         m_IsRenaming: 0
-        m_OriginalEventType: 11
+        m_OriginalEventType: 0
         m_IsRenamingFilename: 0
         m_TrimLeadingAndTrailingWhitespace: 0
         m_ClientGUIView: {fileID: 4}
@@ -1540,9 +1570,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 69.47787, y: 21.776253, z: -0.040554486}
+    m_Target: {x: 29.373861, y: 19.660555, z: -0.23416568}
     speed: 2
-    m_Value: {x: 69.437126, y: 21.816998, z: -0.042898584}
+    m_Value: {x: 29.373861, y: 19.660555, z: -0.23416568}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1592,9 +1622,9 @@ MonoBehaviour:
     speed: 2
     m_Value: {x: 0, y: 0, z: 0, w: 1}
   m_Size:
-    m_Target: 4.974687
+    m_Target: 30.320229
     speed: 2
-    m_Value: 5.2090964
+    m_Value: 30.320229
   m_Ortho:
     m_Target: 1
     speed: 2

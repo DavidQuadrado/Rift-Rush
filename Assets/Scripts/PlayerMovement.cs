@@ -66,6 +66,10 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("Durante o dash o jogador não leva dano")]
     public bool invencivelNoDash = true;
 
+    [Header("Paredes")]
+    [Tooltip("Ligado = o collider do jogador não tem atrito, por isso não fica agarrado às paredes quando andas contra elas")]
+    public bool semAtritoNasParedes = true;
+
     [Header("Morte / Respawn")]
     [Tooltip("Tempo (segundos) entre morrer e renascer")]
     public float respawnDelay = 1f;
@@ -127,6 +131,15 @@ public class PlayerMovement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+
+        // Sem atrito: ao andar contra uma parede o jogador escorrega e cai, em vez de ficar preso nela.
+        // (A velocidade é definida no Update, por isso continua a parar logo quando largas a tecla.)
+        if (semAtritoNasParedes)
+        {
+            PhysicsMaterial2D semAtrito = new PhysicsMaterial2D("SemAtrito") { friction = 0f, bounciness = 0f };
+            foreach (Collider2D c in GetComponents<Collider2D>())
+                c.sharedMaterial = semAtrito;
+        }
 
         if (rb == null || animator == null || spriteRenderer == null)
         {

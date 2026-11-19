@@ -45,6 +45,7 @@ public class Portal : MonoBehaviour
     private bool jogadorPerto = false;
     private bool construido = false;
     private bool jogoTerminou = false;
+    private bool usaMenuVitoria = false;   // true = o ecrã de vitória trata do fim; o texto antigo nunca aparece
     private float ladoAoConstruir; // -1 = jogador à esquerda, 1 = à direita
     private float podeAtravessarEm = 0f;
     private bool avisouPronto = false;
@@ -225,12 +226,22 @@ public class Portal : MonoBehaviour
     void TerminarJogo()
     {
         jogoTerminou = true;
+
+        // Se a cena tiver o ecrã de vitória (VictoryMenu), é ele que aparece
+        MenuVitoria vitoria = FindFirstObjectByType<MenuVitoria>();
+        if (vitoria != null)
+        {
+            usaMenuVitoria = true;
+            vitoria.Mostrar();
+            return;
+        }
+
         Time.timeScale = 0f; // congela o jogo
     }
 
     void OnGUI()
     {
-        if (!jogoTerminou) return;
+        if (!jogoTerminou || usaMenuVitoria) return;
 
         // Fundo escuro
         GUI.color = new Color(0f, 0f, 0f, 0.8f);

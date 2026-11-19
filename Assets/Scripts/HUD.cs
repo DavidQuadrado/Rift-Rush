@@ -46,6 +46,14 @@ public class HUD : MonoBehaviour
     public Color corNumero = Color.white;
     public Color corMensagem = Color.yellow;
 
+    [Header("Mensagens (caixa néon, igual aos menus)")]
+    [Tooltip("Cor da borda da caixa das mensagens")]
+    public Color corBordaMensagem = new Color(0f, 0.9f, 1f, 1f);
+    [Tooltip("Tamanho do texto das mensagens (com a fonte pixel usa múltiplos de 10)")]
+    public float tamanhoMensagem = 40f;
+    [Tooltip("Espaço entre o texto e a borda da caixa")]
+    public float margemMensagem = 26f;
+
     [Header("Habilidades bloqueadas")]
     [Tooltip("Ligado = o quadrado fica vazio até apanhar a habilidade. Desligado = mostra o ícone escurecido.")]
     public bool esconderBloqueadas = true;
@@ -64,6 +72,10 @@ public class HUD : MonoBehaviour
     private RectTransform painel;
     private TextMeshProUGUI textoBaterias;
     private TextMeshProUGUI textoMensagem;
+    private RectTransform caixaMensagem;
+    private CanvasGroup grupoMensagem;
+    private string ultimaMensagem = "";
+    private float popMensagemAte = 0f;
     private Image[] orbesVida;
     private Image iconeDash, cooldownDash;
     private TextMeshProUGUI segundosDash;
@@ -182,10 +194,20 @@ public class HUD : MonoBehaviour
         }
         Pop(iconeDoubleJump, popSaltoAte);
 
-        // ----- Mensagem -----
+        // ----- Mensagem (aparece e desaparece suavemente, a caixa ajusta-se ao texto) -----
         string msg = jogador.MensagemAtual;
-        textoMensagem.text = msg;
-        textoMensagem.enabled = msg != "";
+        if (msg != "" && msg != ultimaMensagem)
+        {
+            textoMensagem.text = msg;
+            textoMensagem.ForceMeshUpdate();
+            float largura = Mathf.Max(220f, textoMensagem.preferredWidth + margemMensagem * 2f);
+            caixaMensagem.sizeDelta = new Vector2(largura, tamanhoMensagem + margemMensagem * 1.4f);
+            popMensagemAte = Time.unscaledTime + 0.12f;
+        }
+        ultimaMensagem = msg;
+        grupoMensagem.alpha = Mathf.MoveTowards(grupoMensagem.alpha, msg != "" ? 1f : 0f, Time.unscaledDeltaTime * 8f);
+        float escala = Time.unscaledTime < popMensagemAte ? 1.08f : 1f;
+        caixaMensagem.localScale = Vector3.Lerp(caixaMensagem.localScale, Vector3.one * escala, Time.unscaledDeltaTime * 20f);
     }
 
     // =====================================================================
@@ -276,15 +298,53 @@ public class HUD : MonoBehaviour
         painel.anchorMin = painel.anchorMax = painel.pivot = new Vector2(0.5f, 1f);
         painel.anchoredPosition = new Vector2(0f, -distanciaTopo);
 
-        // ----- Mensagens (ao centro, logo por baixo do painel) -----
-        GameObject msgGO = new GameObject("Mensagem");
-        msgGO.transform.SetParent(canvasGO.transform, false);
+        // ----- Mensagens (ao centro, logo por baixo do painel), numa caixa néon como a dos menus -----
+        GameObject caixaGO = new GameObject("Mensagem");
+        caixaGO.transform.SetParent(canvasGO.transform, false);
+        caixaMensagem = caixaGO.AddComponent<RectTransform>();
+        caixaMensagem.anchorMin = caixaMensagem.anchorMax = new Vector2(0.5f, 1f);
+        caixaMensagem.pivot = new Vector2(0.5f, 0.5f);
+        caixaMensagem.anchoredPosition = new Vector2(0f, -(distanciaTopo + altura + 30f + (tamanhoMensagem + margemMensagem * 1.4f) * 0.5f));
+        caixaMensagem.sizeDelta = new Vector2(600f, tamanhoMensagem + margemMensagem * 1.4f);
+        Image fundoMsg = caixaGO.AddComponent<Image>();
+        fundoMsg.sprite = CriarSpriteCaixaNeon(corBordaMensagem);
+        fundoMsg.type = Image.Type.Sliced;
+        fundoMsg.pixelsPerUnitMultiplier = 0.5f;   // borda com o dobro da grossura (estilo pixel)
+        fundoMsg.raycastTarget = false;
+        grupoMensagem = caixaGO.AddComponent<CanvasGroup>();
+        grupoMensagem.alpha = 0f;
+        grupoMensagem.blocksRaycasts = false;
+
+        GameObject msgGO = new GameObject("Texto");
+        msgGO.transform.SetParent(caixaGO.transform, false);
         RectTransform rm = msgGO.AddComponent<RectTransform>();
-        rm.anchorMin = rm.anchorMax = rm.pivot = new Vector2(0.5f, 1f);
-        rm.anchoredPosition = new Vector2(0f, -(distanciaTopo + altura + 30f));
-        rm.sizeDelta = new Vector2(1400f, 90f);
-        textoMensagem = ConfigurarTexto(msgGO.AddComponent<TextMeshProUGUI>(), 50f, corMensagem, TextAlignmentOptions.Center);
-        textoMensagem.enabled = false;
+        rm.anchorMin = Vector2.zero; rm.anchorMax = Vector2.one;
+        rm.offsetMin = rm.offsetMax = Vector2.zero;
+        textoMensagem = ConfigurarTexto(msgGO.AddComponent<TextMeshProUGUI>(), tamanhoMensagem, corMensagem, TextAlignmentOptions.Center);
+        textoMensagem.outlineWidth = 0f;
+    }
+
+    // Caixa néon (fundo escuro + borda ciano com um pixel de brilho por dentro), feita por código
+    Sprite CriarSpriteCaixaNeon(Color borda)
+    {
+        const int T = 24;
+        const int B = 3;
+        Texture2D tex = new Texture2D(T, T, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        Color fundo = new Color(10f / 255f, 12f / 255f, 28f / 255f, 0.92f);
+        Color brilho = Color.Lerp(fundo, new Color(borda.r, borda.g, borda.b, 0.92f), 0.35f);
+        for (int y = 0; y < T; y++)
+        {
+            for (int x = 0; x < T; x++)
+            {
+                bool naBorda = x < B || y < B || x >= T - B || y >= T - B;
+                bool juntoBorda = x == B || y == B || x == T - B - 1 || y == T - B - 1;
+                tex.SetPixel(x, y, naBorda ? borda : (juntoBorda ? brilho : fundo));
+            }
+        }
+        tex.Apply();
+        return Sprite.Create(tex, new Rect(0, 0, T, T), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(6, 6, 6, 6));
     }
 
     // Ícone dentro do quadrado (ou texto se não houver sprite)
@@ -370,10 +430,12 @@ public class HUD : MonoBehaviour
 
     TextMeshProUGUI ConfigurarTexto(TextMeshProUGUI t, float tamanhoFonte, Color cor, TextAlignmentOptions alinhamento)
     {
+        bool pixel = fonte != null && fonte.name.Contains("RiftPixel");
         if (fonte != null)
             t.font = fonte;
-        t.fontSize = tamanhoFonte;
-        t.fontStyle = FontStyles.Bold;
+        // com a fonte pixel: tamanhos múltiplos de 10 (letras nítidas) e sem negrito falso
+        t.fontSize = pixel ? Mathf.Max(20f, Mathf.Round(tamanhoFonte / 10f) * 10f) : tamanhoFonte;
+        t.fontStyle = pixel ? FontStyles.Normal : FontStyles.Bold;
         t.color = cor;
         t.alignment = alinhamento;
         t.textWrappingMode = TextWrappingModes.NoWrap;

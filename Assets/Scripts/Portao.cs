@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 // Põe este script num portão ou alçapão (objeto com SpriteRenderer + BoxCollider2D).
@@ -41,6 +42,16 @@ public class Portao : MonoBehaviour
     public bool contaComoChao = true;
     [Tooltip("Ligado = enquanto está fechado, os robôs (Trator) dão a volta quando chegam ao portão")]
     public bool robosDaoVolta = true;
+
+    public enum QuandoRetirarColisao { DepoisDeXSegundos, NoFimDaAnimacao }
+
+    [Header("Quando o jogador pode passar")]
+    [Tooltip("DepoisDeXSegundos = tu escolhes o tempo em 'Tempo Retirar Colisao'.\nNoFimDaAnimacao = espera que a animação de abrir acabe (+ 'Espera Extra').")]
+    public QuandoRetirarColisao retirarColisao = QuandoRetirarColisao.DepoisDeXSegundos;
+    [Tooltip("Segundos desde que carregas em E até o portão deixar de ser sólido (modo DepoisDeXSegundos)")]
+    [Min(0f)] public float tempoRetirarColisao = 1f;
+    [Tooltip("Segundos extra depois da animação acabar (modo NoFimDaAnimacao)")]
+    [Min(0f)] public float esperaExtra = 0f;
 
     [Header("Animator (opcional)")]
     [Tooltip("Se o objeto tiver um Animator com este trigger, é ele que faz a animação de abrir")]
@@ -185,12 +196,8 @@ public class Portao : MonoBehaviour
         else if (spriteAberto != null)
             spriteRenderer.sprite = spriteAberto;
 
-        // Deixa de ser sólido: o jogador passa (ou cai, se for um alçapão)
-        colisor.enabled = false;
-
-        // Os robôs também já podem passar
-        Parede parede = GetComponent<Parede>();
-        if (parede != null) Destroy(parede);
+        // Só deixa de ser sólido quando a animação de abrir acabar
+        StartCoroutine(DesativarDepoisDaAnimacao());
 
         if (avisoTecla != null) avisoTecla.SetActive(false);
         if (somAbrir != null)
@@ -198,6 +205,44 @@ public class Portao : MonoBehaviour
 
         if (mostrarMensagens)
             Debug.Log("[Portao] Aberto.", this);
+    }
+
+    IEnumerator DesativarDepoisDaAnimacao()
+    {
+        if (retirarColisao == QuandoRetirarColisao.DepoisDeXSegundos)
+        {
+            // Tempo escolhido no Inspector, contado a partir do momento em que carregas em E
+            if (tempoRetirarColisao > 0f)
+                yield return new WaitForSeconds(tempoRetirarColisao);
+        }
+        else if (TemTrigger(animator, triggerAbrir))
+        {
+            int estadoInicial = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            float limite = Time.time + 10f;   // segurança: nunca espera mais de 10 s
+            yield return null;
+
+            // espera que o Animator passe para o estado de abrir
+            while (Time.time < limite &&
+                   (animator.IsInTransition(0) || animator.GetCurrentAnimatorStateInfo(0).fullPathHash == estadoInicial))
+                yield return null;
+
+            // espera que a animação de abrir chegue ao fim
+            while (Time.time < limite && animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
+                yield return null;
+        }
+
+        if (retirarColisao == QuandoRetirarColisao.NoFimDaAnimacao && esperaExtra > 0f)
+            yield return new WaitForSeconds(esperaExtra);
+
+        // Deixa de ser sólido: o jogador passa (ou cai, se for um alçapão)
+        colisor.enabled = false;
+
+        // Os robôs também já podem passar
+        Parede parede = GetComponent<Parede>();
+        if (parede != null) Destroy(parede);
+
+        if (mostrarMensagens)
+            Debug.Log("[Portao] Já se pode passar.", this);
     }
 
     // true se o Animator tem um Controller com este trigger
