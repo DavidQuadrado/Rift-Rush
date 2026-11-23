@@ -19,7 +19,8 @@ public class Portao : MonoBehaviour
     public Sprite spriteAberto;
 
     [Header("Interação")]
-    public KeyCode teclaAbrir = KeyCode.E;
+    [Tooltip("Ação do Input System usada para abrir (E / Button North)")]
+    public string acaoAbrir = Controls.INTERACT;
     [Tooltip("Quantas baterias custa abrir")]
     public int custoBaterias = 2;
     [Tooltip("Distância à volta do portão a que o jogador já pode carregar em E")]
@@ -164,24 +165,24 @@ public class Portao : MonoBehaviour
             jogadorPerto = perto;
             if (avisoTecla != null) avisoTecla.SetActive(perto);
             if (mostrarMensagens && perto)
-                Debug.Log("[Portao] Jogador perto. Carrega em " + teclaAbrir + " para abrir.");
+                Debug.Log("[Portao] Jogador perto. Carrega em " + Controls.KeyName(acaoAbrir) + " para abrir.");
         }
 
-        if (jogadorPerto && Input.GetKeyDown(teclaAbrir))
+        if (jogadorPerto && Controls.WasPressed(acaoAbrir))
         {
             if (jogador == null)
             {
                 Abrir();
             }
-            else if (jogador.GastarBaterias(custoBaterias))
+            else if (jogador.SpendBatteries(custoBaterias))
             {
                 Abrir();
-                jogador.MostrarMensagem("Portão aberto! (-" + custoBaterias + " baterias)");
+                jogador.ShowMessage("Portão aberto! (-" + custoBaterias + " baterias)");
             }
             else
             {
-                int faltam = custoBaterias - jogador.baterias;
-                jogador.MostrarMensagem("Precisas de " + custoBaterias + " baterias para abrir! (faltam " + faltam + ")");
+                int faltam = custoBaterias - jogador.batteries;
+                jogador.ShowMessage("Precisas de " + custoBaterias + " baterias para abrir! (faltam " + faltam + ")");
             }
         }
     }

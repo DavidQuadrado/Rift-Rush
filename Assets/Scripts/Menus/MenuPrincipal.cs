@@ -48,7 +48,7 @@ public class MenuPrincipal : MonoBehaviour
         // Se nada estiver selecionado (ex.: clicou-se no vazio), as setas voltam a funcionar a partir do START
         bool definicoesAbertas = painelDefinicoes != null && painelDefinicoes.gameObject.activeSelf;
         if (!definicoesAbertas && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null &&
-            (Input.GetAxisRaw("Vertical") != 0f || Input.GetAxisRaw("Horizontal") != 0f))
+            Controls.ReadVector(Controls.NAVIGATE) != Vector2.zero)
             Selecionar(botaoStart);
     }
 

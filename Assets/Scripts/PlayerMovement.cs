@@ -1,104 +1,151 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Aparência")]
     [Tooltip("Sprite do jogador (opcional). Se vazio, usa o que já está no Sprite Renderer.")]
     public Sprite sprite;
+    [FormerlySerializedAs("animacoes")]
     [Tooltip("Animator Controller com as animações (opcional). Se vazio, usa o que já está no Animator.")]
-    public RuntimeAnimatorController animacoes;
+    public RuntimeAnimatorController animations;
+    [FormerlySerializedAs("spriteOlhaParaEsquerda")]
     [Tooltip("Liga se o sprite estiver desenhado a olhar para a ESQUERDA")]
-    public bool spriteOlhaParaEsquerda = false;
+    public bool spriteFacesLeft = false;
+    [FormerlySerializedAs("tamanho")]
     [Tooltip("Tamanho do jogador (0 = não mexe na escala)")]
-    public float tamanho = 0f;
+    public float size = 0f;
 
+    [FormerlySerializedAs("paramVelocidade")]
     [Header("Nomes dos parâmetros no Animator")]
     [Tooltip("Parâmetro Float com a velocidade (andar / parado)")]
-    public string paramVelocidade = "Speed";
+    public string speedParam = "Speed";
+    [FormerlySerializedAs("triggerDano")]
     [Tooltip("Trigger da animação de dano")]
-    public string triggerDano = "Hurt";
+    public string hurtTrigger = "Hurt";
+    [FormerlySerializedAs("triggerDano2")]
     [Tooltip("Trigger da 2.ª animação de dano (opcional, ex.: quando fica com a última vida)")]
-    public string triggerDano2 = "Hurt2";
+    public string hurtTrigger2 = "Hurt2";
+    [FormerlySerializedAs("dano2NaUltimaVida")]
     [Tooltip("Ligado = usa a 2.ª animação de dano quando fica só com 1 vida. Desligado = alterna entre as duas.")]
-    public bool dano2NaUltimaVida = true;
+    public bool useHurt2OnLastLife = true;
+    [FormerlySerializedAs("triggerMorte")]
     [Tooltip("Trigger da animação de morte")]
-    public string triggerMorte = "Death";
+    public string deathTrigger = "Death";
+    [FormerlySerializedAs("triggerSalto")]
     [Tooltip("Trigger do salto (usado no 1.º salto e no salto duplo)")]
-    public string triggerSalto = "Jump";
+    public string jumpTrigger = "Jump";
+    [FormerlySerializedAs("estadoSalto")]
     [Tooltip("Nome do ESTADO de salto no Animator (para recomeçar a animação no salto duplo)")]
-    public string estadoSalto = "Jump";
+    public string jumpState = "Jump";
+    [FormerlySerializedAs("triggerDash")]
     [Tooltip("Trigger do dash")]
-    public string triggerDash = "Dash";
+    public string dashTrigger = "Dash";
+    [FormerlySerializedAs("estadoDash")]
     [Tooltip("Nome do ESTADO de dash no Animator. O dash começa logo, mesmo a meio de outra animação (ex.: salto).")]
-    public string estadoDash = "Dash";
+    public string dashState = "Dash";
+    [FormerlySerializedAs("paramNoChao")]
     [Tooltip("Parâmetro Bool (opcional): true quando está no chão")]
-    public string paramNoChao = "Grounded";
+    public string groundedParam = "Grounded";
+    [FormerlySerializedAs("debugAnimacoes")]
     [Tooltip("Mostra na Console cada animação de salto que é pedida")]
-    public bool debugAnimacoes = false;
+    public bool debugAnimations = false;
 
-    [Header("Controlos")]
-    public KeyCode teclaEsquerda = KeyCode.A;
-    public KeyCode teclaDireita = KeyCode.D;
-    public KeyCode teclaSalto = KeyCode.Space;
-    public KeyCode teclaDash = KeyCode.Return;
+    [FormerlySerializedAs("acaoMover")]
+    [Header("Controlos (Input System)")]
+    [Tooltip("Ação de movimento (Vector2). Se vazio, usa 'Player/Move' das Project-wide Actions")]
+    public InputActionReference moveActionRef;
+    [FormerlySerializedAs("acaoSaltar")]
+    [Tooltip("Ação de salto (Button). Se vazio, usa 'Player/Jump' das Project-wide Actions")]
+    public InputActionReference jumpActionRef;
+    [FormerlySerializedAs("acaoDash")]
+    [Tooltip("Ação de dash (Button). Se vazio, usa 'Player/Dash' das Project-wide Actions")]
+    public InputActionReference dashActionRef;
+    [FormerlySerializedAs("zonaMorta")]
+    [Tooltip("Abaixo deste valor o analógico conta como parado")]
+    [Range(0f, 0.9f)] public float deadZone = 0.2f;
 
     [Header("Movimento")]
     public float speed = 5f;
     public float jumpForce = 13f;
+    [FormerlySerializedAs("numeroSaltos")]
     [Tooltip("Quantos saltos pode dar antes de tocar no chão (2 = salto duplo)")]
-    public int numeroSaltos = 2;
+    public int maxJumps = 2;
+    [FormerlySerializedAs("tagChao")]
     [Tooltip("Tag dos objetos que contam como chão")]
-    public string tagChao = "Ground";
+    public string groundTag = "Ground";
+    [FormerlySerializedAs("tagArmadilha")]
     [Tooltip("Tag das armadilhas: tocar num objeto com esta tag mata o jogador logo")]
-    public string tagArmadilha = "Trap";
+    public string trapTag = "Trap";
 
+    [FormerlySerializedAs("podeSaltoDuplo")]
     [Header("Habilidades (podem ser dadas por itens Key)")]
     [Tooltip("Desliga para o jogador começar SEM salto duplo e o ganhar com um item")]
-    public bool podeSaltoDuplo = true;
+    public bool canDoubleJump = true;
+    [FormerlySerializedAs("podeDash")]
     [Tooltip("Desliga para o jogador começar SEM dash e o ganhar com um item")]
-    public bool podeDash = true;
+    public bool canDash = true;
 
     [Header("Dash")]
     public float dashDistance = 3f;
     public float dashDuration = 0.2f;
     public float dashCooldown = 5f;
+    [FormerlySerializedAs("invencivelNoDash")]
     [Tooltip("Durante o dash o jogador não leva dano")]
-    public bool invencivelNoDash = true;
+    public bool invincibleWhileDashing = true;
 
+    [FormerlySerializedAs("semAtritoNasParedes")]
     [Header("Paredes")]
     [Tooltip("Ligado = o collider do jogador não tem atrito, por isso não fica agarrado às paredes quando andas contra elas")]
-    public bool semAtritoNasParedes = true;
+    public bool noWallFriction = true;
 
     [Header("Morte / Respawn")]
     [Tooltip("Tempo (segundos) entre morrer e renascer")]
     public float respawnDelay = 1f;
+    [FormerlySerializedAs("velocidadeAnimacaoMorte")]
     [Tooltip("Velocidade da animação de morte (1 = normal, 2 = duas vezes mais rápida)")]
-    public float velocidadeAnimacaoMorte = 2f;
+    public float deathAnimationSpeed = 2f;
 
+    [FormerlySerializedAs("vidaMaxima")]
     [Header("Vida")]
-    public int vidaMaxima = 3;
-    public int vida = 3;
+    public int maxHealth = 3;
+    [FormerlySerializedAs("vida")]
+    public int health = 3;
 
+    [FormerlySerializedAs("baterias")]
     [Header("Baterias")]
-    public int baterias = 0;
+    public int batteries = 0;
 
+    [FormerlySerializedAs("teclasDeTeste")]
     [Header("Teclas de teste")]
     [Tooltip("Desliga quando o jogo estiver pronto")]
-    public bool teclasDeTeste = true;
-    public KeyCode teclaDano = KeyCode.H;
-    public KeyCode teclaMorrer = KeyCode.K;
+    public bool debugKeys = true;
+    [FormerlySerializedAs("teclaTesteDano")]
+    public UnityEngine.InputSystem.Key debugDamageKey = UnityEngine.InputSystem.Key.H;
+    [FormerlySerializedAs("teclaTesteMorrer")]
+    public UnityEngine.InputSystem.Key debugDieKey = UnityEngine.InputSystem.Key.K;
+    [FormerlySerializedAs("maisDaBateria")]
     [Tooltip("Tecla + (normal ou numérico) dá 1 bateria")]
-    public bool maisDaBateria = true;
+    public bool plusGivesBattery = true;
 
+    [FormerlySerializedAs("mostrarTextoSimples")]
     [Header("Texto no ecrã")]
     [Tooltip("Texto simples de teste. Desliga quando usares o HUD com Canvas.")]
-    public bool mostrarTextoSimples = false;
-    public int tamanhoTexto = 32;
-    public Color corTexto = Color.white;
+    public bool showSimpleText = false;
+    [FormerlySerializedAs("tamanhoTexto")]
+    public int textSize = 32;
+    [FormerlySerializedAs("corTexto")]
+    public Color textColor = Color.white;
 
-    private string mensagem = "";
-    private float mensagemAte = 0f;
+    private string message = "";
+    private float messageUntil = 0f;
+
+    private InputAction moveAction;
+    private InputAction jumpAction;
+    private InputAction dashAction;
+    private bool batteryRequested = false;
 
     private Rigidbody2D rb;
     private Animator animator;
@@ -106,7 +153,7 @@ public class PlayerMovement : MonoBehaviour
 
     private int jumpsRemaining = 0;
     private bool isDead = false;
-    private bool viradoEsquerda = false;
+    private bool facingLeft = false;
 
     private bool isDashing = false;
     private float dashTimer = 0f;
@@ -116,8 +163,8 @@ public class PlayerMovement : MonoBehaviour
     private float nextDashTime = 0f;
 
     // Para não dar avisos se o Animator não tiver estes parâmetros
-    private bool temVelocidade, temDano, temDano2, temMorte, temSalto, temDash, temNoChao;
-    private bool ultimoDanoFoi2 = false;
+    private bool hasSpeedParam, hasHurtTrigger, hasHurtTrigger2, hasDeathTrigger, hasJumpTrigger, hasDashTrigger, hasGroundedParam;
+    private bool lastHurtWas2 = false;
 
     // Posição inicial (usada se ainda não houver checkpoint ativo)
     private Vector3 startPosition;
@@ -125,6 +172,72 @@ public class PlayerMovement : MonoBehaviour
     // Posição onde morreu (o boneco fica preso aqui durante a animação)
     private Vector3 deathPosition;
     private RigidbodyType2D originalBodyType;
+
+    // ---------- Input System ----------
+
+    void OnEnable()
+    {
+        moveAction = GetAction(moveActionRef, Controls.MOVE);
+        jumpAction = GetAction(jumpActionRef, Controls.JUMP);
+        dashAction = GetAction(dashActionRef, Controls.DASH);
+
+        moveAction?.Enable();
+        jumpAction?.Enable();
+        dashAction?.Enable();
+
+        // Tecla + (qualquer teclado / layout) para a bateria de teste
+        if (Keyboard.current != null)
+            Keyboard.current.onTextInput += OnTextInput;
+    }
+
+    void OnDisable()
+    {
+        if (Keyboard.current != null)
+            Keyboard.current.onTextInput -= OnTextInput;
+    }
+
+    void OnTextInput(char c)
+    {
+        if (c == '+')
+            batteryRequested = true;
+    }
+
+    InputAction GetAction(InputActionReference reference, string targetName)
+    {
+        if (reference != null && reference.action != null)
+            return reference.action;
+
+        InputAction action = InputSystem.actions != null
+            ? InputSystem.actions.FindAction(targetName, false)
+            : null;
+
+        if (action == null)
+            Debug.LogWarning("[Player] Não encontrei a ação '" + targetName + "'. Liga-a no Inspector ou verifica as Project-wide Actions (Project Settings > Input System Package).", this);
+        return action;
+    }
+
+    // Nome da tecla de dash no teclado (ex.: "Enter"), usado nas mensagens (ex.: Key.cs)
+    public string DashKeyName
+    {
+        get
+        {
+            InputAction action = dashAction ?? GetAction(dashActionRef, Controls.DASH);
+            if (action == null)
+                return "?";
+
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                if (action.bindings[i].effectivePath.StartsWith("<Keyboard>"))
+                    return action.GetBindingDisplayString(i);
+            }
+            return action.GetBindingDisplayString();
+        }
+    }
+
+    bool WasKeyPressed(UnityEngine.InputSystem.Key key)
+    {
+        return Keyboard.current != null && key != UnityEngine.InputSystem.Key.None && Keyboard.current[key].wasPressedThisFrame;
+    }
 
     void Start()
     {
@@ -134,11 +247,11 @@ public class PlayerMovement : MonoBehaviour
 
         // Sem atrito: ao andar contra uma parede o jogador escorrega e cai, em vez de ficar preso nela.
         // (A velocidade é definida no Update, por isso continua a parar logo quando largas a tecla.)
-        if (semAtritoNasParedes)
+        if (noWallFriction)
         {
-            PhysicsMaterial2D semAtrito = new PhysicsMaterial2D("SemAtrito") { friction = 0f, bounciness = 0f };
+            PhysicsMaterial2D noFriction = new PhysicsMaterial2D("SemAtrito") { friction = 0f, bounciness = 0f };
             foreach (Collider2D c in GetComponents<Collider2D>())
-                c.sharedMaterial = semAtrito;
+                c.sharedMaterial = noFriction;
         }
 
         if (rb == null || animator == null || spriteRenderer == null)
@@ -150,25 +263,25 @@ public class PlayerMovement : MonoBehaviour
         if (sprite != null && spriteRenderer != null)
             spriteRenderer.sprite = sprite;
 
-        if (animacoes != null && animator != null)
-            animator.runtimeAnimatorController = animacoes;
+        if (animations != null && animator != null)
+            animator.runtimeAnimatorController = animations;
 
-        if (tamanho > 0f)
-            transform.localScale = new Vector3(tamanho, tamanho, 1f);
+        if (size > 0f)
+            transform.localScale = new Vector3(size, size, 1f);
 
         // Procura cada parâmetro; se o nome do Inspector não existir, tenta nomes parecidos
-        temVelocidade = EncontrarParametro(ref paramVelocidade, true, "Speed", "speed", "Velocidade");
-        temDano       = EncontrarParametro(ref triggerDano, true, "Hurt", "hurt", "Dano");
-        temDano2      = EncontrarParametro(ref triggerDano2, false, "Hurt2", "Hurt_2", "hurt2");
-        temMorte      = EncontrarParametro(ref triggerMorte, true, "Death", "death", "Morte");
-        temSalto      = EncontrarParametro(ref triggerSalto, true, "Jump", "jump", "Salto");
-        temDash       = EncontrarParametro(ref triggerDash, true, "Dash", "dash");
-        temNoChao     = EncontrarParametro(ref paramNoChao, false, "Grounded", "IsGrounded", "NoChao");
+        hasSpeedParam    = FindParameter(ref speedParam, true, "Speed", "speed", "Velocidade");
+        hasHurtTrigger   = FindParameter(ref hurtTrigger, true, "Hurt", "hurt", "Dano");
+        hasHurtTrigger2  = FindParameter(ref hurtTrigger2, false, "Hurt2", "Hurt_2", "hurt2");
+        hasDeathTrigger  = FindParameter(ref deathTrigger, true, "Death", "death", "Morte");
+        hasJumpTrigger   = FindParameter(ref jumpTrigger, true, "Jump", "jump", "Salto");
+        hasDashTrigger   = FindParameter(ref dashTrigger, true, "Dash", "dash");
+        hasGroundedParam = FindParameter(ref groundedParam, false, "Grounded", "IsGrounded", "NoChao");
 
-        AtualizarVirar();
+        UpdateFacing();
 
         startPosition = transform.position;
-        vida = vidaMaxima;
+        health = maxHealth;
 
         // Limpa checkpoints de uma partida anterior
         Checkpoint.existeCheckpointAtivo = false;
@@ -177,36 +290,41 @@ public class PlayerMovement : MonoBehaviour
     void Update()
     {
         // Adicionar 1 bateria com a tecla + (teclado normal ou numérico)
-        if (teclasDeTeste && maisDaBateria && Input.inputString.Contains("+"))
-            AdicionarBaterias(1);
+        if (batteryRequested)
+        {
+            batteryRequested = false;
+            if (debugKeys && plusGivesBattery)
+                AddBatteries(1);
+        }
 
         if (isDead || isDashing)
             return;
 
         float move = 0f;
 
-        if (Input.GetKey(teclaEsquerda))
-            move = -1f;
-
-        if (Input.GetKey(teclaDireita))
-            move = 1f;
+        if (moveAction != null)
+        {
+            move = Mathf.Clamp(moveAction.ReadValue<Vector2>().x, -1f, 1f);
+            if (Mathf.Abs(move) < deadZone)
+                move = 0f;
+        }
 
         rb.linearVelocity = new Vector2(
             move * speed,
             rb.linearVelocity.y
         );
 
-        if (temVelocidade)
-            animator.SetFloat(paramVelocidade, Mathf.Abs(move));
+        if (hasSpeedParam)
+            animator.SetFloat(speedParam, Mathf.Abs(move));
 
         if (move < 0)
-            viradoEsquerda = true;
+            facingLeft = true;
         else if (move > 0)
-            viradoEsquerda = false;
-        AtualizarVirar();
+            facingLeft = false;
+        UpdateFacing();
 
         // Salto (duplo, triplo... conforme 'Numero Saltos')
-        if (Input.GetKeyDown(teclaSalto) && jumpsRemaining > 0)
+        if (jumpAction != null && jumpAction.WasPressedThisFrame() && jumpsRemaining > 0)
         {
             rb.linearVelocity = new Vector2(
                 rb.linearVelocity.x, 0f
@@ -218,30 +336,30 @@ public class PlayerMovement : MonoBehaviour
             );
 
             // Os dois saltos usam a animação Jump
-            bool primeiroSalto = jumpsRemaining == SaltosPermitidos();
-            AnimarSalto();
+            bool firstJump = jumpsRemaining == AllowedJumps();
+            AnimateJump();
 
-            if (debugAnimacoes)
-                Debug.Log("[Player] " + (primeiroSalto ? "1.º salto" : "Salto duplo")
-                          + " | parâmetro '" + triggerSalto + "' existe: " + temSalto, this);
+            if (debugAnimations)
+                Debug.Log("[Player] " + (firstJump ? "1.º salto" : "Salto duplo")
+                          + " | parâmetro '" + jumpTrigger + "' existe: " + hasJumpTrigger, this);
 
             jumpsRemaining--;
-            DefinirNoChao(false);
+            SetGrounded(false);
         }
 
-        if (teclasDeTeste)
+        if (debugKeys)
         {
             // Receber dano
-            if (Input.GetKeyDown(teclaDano))
+            if (WasKeyPressed(debugDamageKey))
                 TakeDamage();
 
             // Morrer
-            if (Input.GetKeyDown(teclaMorrer))
+            if (WasKeyPressed(debugDieKey))
                 Die();
         }
 
         // Dash
-        if (Input.GetKeyDown(teclaDash))
+        if (dashAction != null && dashAction.WasPressedThisFrame())
             StartDash();
     }
 
@@ -268,83 +386,83 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    void AtualizarVirar()
+    void UpdateFacing()
     {
         if (spriteRenderer != null)
-            spriteRenderer.flipX = viradoEsquerda != spriteOlhaParaEsquerda;
+            spriteRenderer.flipX = facingLeft != spriteFacesLeft;
     }
 
-    bool TemParametro(string nome)
+    bool HasParameter(string targetName)
     {
-        if (animator == null || string.IsNullOrEmpty(nome) || animator.runtimeAnimatorController == null)
+        if (animator == null || string.IsNullOrEmpty(targetName) || animator.runtimeAnimatorController == null)
             return false;
 
         foreach (AnimatorControllerParameter p in animator.parameters)
         {
-            if (p.name == nome)
+            if (p.name == targetName)
                 return true;
         }
         return false;
     }
 
     // Usa o nome do Inspector; se não existir, experimenta os alternativos e corrige o campo
-    bool EncontrarParametro(ref string nome, bool obrigatorio, params string[] alternativos)
+    bool FindParameter(ref string targetName, bool required, params string[] alternatives)
     {
-        if (TemParametro(nome))
+        if (HasParameter(targetName))
             return true;
 
-        foreach (string alt in alternativos)
+        foreach (string alt in alternatives)
         {
-            if (TemParametro(alt))
+            if (HasParameter(alt))
             {
-                nome = alt;
+                targetName = alt;
                 return true;
             }
         }
 
-        if (obrigatorio)
-            Debug.LogWarning("[Player] O Animator não tem o parâmetro '" + nome + "'. Cria-o no Animator ou corrige o nome no Inspector.", this);
+        if (required)
+            Debug.LogWarning("[Player] O Animator não tem o parâmetro '" + targetName + "'. Cria-o no Animator ou corrige o nome no Inspector.", this);
         return false;
     }
 
     // Limpa triggers que ficaram "pendurados" (ex.: Jump carregado mas não usado)
-    void LimparTriggersSalto()
+    void ClearJumpTriggers()
     {
-        if (temSalto) animator.ResetTrigger(triggerSalto);
+        if (hasJumpTrigger) animator.ResetTrigger(jumpTrigger);
     }
 
     // Toca a animação de salto. Se já estiver no estado Jump (salto duplo), recomeça-a do início.
-    void AnimarSalto()
+    void AnimateJump()
     {
         if (animator == null) return;
 
-        AnimatorStateInfo atual = animator.GetCurrentAnimatorStateInfo(0);
-        if (!string.IsNullOrEmpty(estadoSalto) && atual.IsName(estadoSalto))
+        AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
+        if (!string.IsNullOrEmpty(jumpState) && current.IsName(jumpState))
         {
-            animator.Play(atual.fullPathHash, 0, 0f);
-            if (temSalto) animator.ResetTrigger(triggerSalto);
+            animator.Play(current.fullPathHash, 0, 0f);
+            if (hasJumpTrigger) animator.ResetTrigger(jumpTrigger);
         }
-        else if (temSalto)
+        else if (hasJumpTrigger)
         {
-            animator.SetTrigger(triggerSalto);
+            animator.SetTrigger(jumpTrigger);
         }
     }
 
     // Sem salto duplo só pode saltar 1 vez
-    int SaltosPermitidos()
+    int AllowedJumps()
     {
-        return podeSaltoDuplo ? Mathf.Max(1, numeroSaltos) : 1;
+        return canDoubleJump ? Mathf.Max(1, maxJumps) : 1;
     }
 
     void StartDash()
     {
-        if (isDead || isDashing || !podeDash)
+        if (isDead || isDashing || !canDash)
             return;
 
         if (Time.time < nextDashTime)
             return;
 
-        dashDirection = viradoEsquerda ? -1f : 1f;
+        dashDirection = facingLeft ? -1f : 1f;
 
         dashSpeed = dashDistance / dashDuration;
 
@@ -353,34 +471,34 @@ public class PlayerMovement : MonoBehaviour
 
         nextDashTime = Time.time + dashCooldown;
 
-        AnimarDash();
+        AnimateDash();
     }
 
     // O dash tem PRIORIDADE: salta logo para a animação de dash,
     // sem esperar que o salto (ou outra transição) acabe.
-    void AnimarDash()
+    void AnimateDash()
     {
         if (animator == null) return;
 
         // Cancela pedidos de salto pendentes para não "roubarem" a vez
-        LimparTriggersSalto();
+        ClearJumpTriggers();
 
-        int hashDash = Animator.StringToHash(estadoDash);
-        if (!string.IsNullOrEmpty(estadoDash) && animator.HasState(0, hashDash))
+        int hashDash = Animator.StringToHash(dashState);
+        if (!string.IsNullOrEmpty(dashState) && animator.HasState(0, hashDash))
         {
             animator.Play(hashDash, 0, 0f);
-            if (temDash) animator.ResetTrigger(triggerDash);
+            if (hasDashTrigger) animator.ResetTrigger(dashTrigger);
         }
-        else if (temDash)
+        else if (hasDashTrigger)
         {
-            animator.SetTrigger(triggerDash);
+            animator.SetTrigger(dashTrigger);
         }
     }
 
-    void DefinirNoChao(bool valor)
+    void SetGrounded(bool value)
     {
-        if (temNoChao)
-            animator.SetBool(paramNoChao, valor);
+        if (hasGroundedParam)
+            animator.SetBool(groundedParam, value);
     }
 
     public void TakeDamage()
@@ -388,125 +506,125 @@ public class PlayerMovement : MonoBehaviour
         if (isDead)
             return;
 
-        if (isDashing && invencivelNoDash)
+        if (isDashing && invincibleWhileDashing)
             return;
 
-        vida--;
+        health--;
 
-        if (vida <= 0)
+        if (health <= 0)
         {
-            vida = 0;
+            health = 0;
             Die();
             return;
         }
 
         // Escolhe qual animação de dano usar
-        bool usar2;
-        if (!temDano2) usar2 = false;
-        else if (!temDano) usar2 = true;
-        else if (dano2NaUltimaVida) usar2 = vida == 1;
-        else usar2 = !ultimoDanoFoi2; // alterna
-        ultimoDanoFoi2 = usar2;
+        bool useHurt2;
+        if (!hasHurtTrigger2) useHurt2 = false;
+        else if (!hasHurtTrigger) useHurt2 = true;
+        else if (useHurt2OnLastLife) useHurt2 = health == 1;
+        else useHurt2 = !lastHurtWas2; // alterna
+        lastHurtWas2 = useHurt2;
 
-        if (usar2)
-            animator.SetTrigger(triggerDano2);
-        else if (temDano)
-            animator.SetTrigger(triggerDano);
+        if (useHurt2)
+            animator.SetTrigger(hurtTrigger2);
+        else if (hasHurtTrigger)
+            animator.SetTrigger(hurtTrigger);
     }
 
     // ---------- Baterias ----------
 
-    public void AdicionarBaterias(int quantidade)
+    public void AddBatteries(int amount)
     {
-        baterias += quantidade;
+        batteries += amount;
     }
 
     // Tenta gastar baterias. Devolve true se tinha que chegue.
-    public bool GastarBaterias(int quantidade)
+    public bool SpendBatteries(int amount)
     {
-        if (baterias < quantidade)
+        if (batteries < amount)
             return false;
 
-        baterias -= quantidade;
+        batteries -= amount;
         return true;
     }
 
     // ---------- Texto no ecrã ----------
 
-    public void MostrarMensagem(string texto, float segundos = 2f)
+    public void ShowMessage(string text, float seconds = 2f)
     {
-        mensagem = texto;
-        mensagemAte = Time.time + segundos;
+        message = text;
+        messageUntil = Time.time + seconds;
     }
 
     // ---------- Informação para o HUD ----------
 
     // 0 = dash pronto, 1 = acabou de ser usado
-    public float DashCooldownFracao
+    public float DashCooldownFraction
     {
         get { return dashCooldown <= 0f ? 0f : Mathf.Clamp01((nextDashTime - Time.time) / dashCooldown); }
     }
 
-    public float DashSegundosRestantes
+    public float DashSecondsRemaining
     {
         get { return Mathf.Max(0f, nextDashTime - Time.time); }
     }
 
     // Usado por armadilhas e outros scripts
-    public bool EstaEmDash { get { return isDashing; } }
-    public bool EstaMorto { get { return isDead; } }
+    public bool IsDashing { get { return isDashing; } }
+    public bool IsDead { get { return isDead; } }
 
     // true enquanto ainda há salto disponível (volta a true ao tocar no chão)
-    public bool DoubleJumpDisponivel
+    public bool DoubleJumpAvailable
     {
-        get { return podeSaltoDuplo && jumpsRemaining > 0; }
+        get { return canDoubleJump && jumpsRemaining > 0; }
     }
 
     // ---------- Habilidades (usado pelos itens Key) ----------
 
     // Liga o salto duplo e dá logo os saltos extra (mesmo se for apanhado no ar)
-    public void DesbloquearSaltoDuplo()
+    public void UnlockDoubleJump()
     {
-        if (podeSaltoDuplo) return;
-        podeSaltoDuplo = true;
-        jumpsRemaining += Mathf.Max(0, numeroSaltos - 1);
+        if (canDoubleJump) return;
+        canDoubleJump = true;
+        jumpsRemaining += Mathf.Max(0, maxJumps - 1);
     }
 
     // Usado pelo HUD: devolve a mensagem atual, ou "" se já expirou
-    public string MensagemAtual
+    public string CurrentMessage
     {
-        get { return Time.time < mensagemAte ? mensagem : ""; }
+        get { return Time.time < messageUntil ? message : ""; }
     }
 
     void OnGUI()
     {
-        if (!mostrarTextoSimples)
+        if (!showSimpleText)
             return;
 
-        GUIStyle estilo = new GUIStyle(GUI.skin.label);
-        estilo.fontSize = tamanhoTexto;
-        estilo.fontStyle = FontStyle.Bold;
-        estilo.normal.textColor = corTexto;
+        GUIStyle style = new GUIStyle(GUI.skin.label);
+        style.fontSize = textSize;
+        style.fontStyle = FontStyle.Bold;
+        style.normal.textColor = textColor;
 
-        GUIStyle sombra = new GUIStyle(estilo);
-        sombra.normal.textColor = Color.black;
+        GUIStyle shadow = new GUIStyle(style);
+        shadow.normal.textColor = Color.black;
 
-        string hud = "Vida: " + vida + " / " + vidaMaxima + "\nBaterias: " + baterias;
-        Rect r = new Rect(20, 20, 600, tamanhoTexto * 3);
-        GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), hud, sombra);
-        GUI.Label(r, hud, estilo);
+        string hud = "Vida: " + health + " / " + maxHealth + "\nBaterias: " + batteries;
+        Rect r = new Rect(20, 20, 600, textSize * 3);
+        GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), hud, shadow);
+        GUI.Label(r, hud, style);
 
-        if (Time.time < mensagemAte)
+        if (Time.time < messageUntil)
         {
-            GUIStyle centro = new GUIStyle(estilo);
-            centro.alignment = TextAnchor.MiddleCenter;
-            centro.normal.textColor = Color.yellow;
-            GUIStyle centroSombra = new GUIStyle(centro);
-            centroSombra.normal.textColor = Color.black;
+            GUIStyle center = new GUIStyle(style);
+            center.alignment = TextAnchor.MiddleCenter;
+            center.normal.textColor = Color.yellow;
+            GUIStyle centerShadow = new GUIStyle(center);
+            centerShadow.normal.textColor = Color.black;
 
-            Rect m = new Rect(0, Screen.height * 0.2f, Screen.width, tamanhoTexto * 2);
-            GUI.Label(new Rect(m.x + 2, m.y + 2, m.width, m.height), mensagem, centroSombra);
-            GUI.Label(m, mensagem, centro);
+            Rect m = new Rect(0, Screen.height * 0.2f, Screen.width, textSize * 2);
+            GUI.Label(new Rect(m.x + 2, m.y + 2, m.width, m.height), message, centerShadow);
+            GUI.Label(m, message, center);
         }
     }
 
@@ -526,9 +644,9 @@ public class PlayerMovement : MonoBehaviour
         rb.bodyType = RigidbodyType2D.Kinematic;
 
         // Animação de morte mais rápida
-        animator.speed = velocidadeAnimacaoMorte;
-        if (temVelocidade) animator.SetFloat(paramVelocidade, 0f);
-        if (temMorte) animator.SetTrigger(triggerMorte);
+        animator.speed = deathAnimationSpeed;
+        if (hasSpeedParam) animator.SetFloat(speedParam, 0f);
+        if (hasDeathTrigger) animator.SetTrigger(deathTrigger);
 
         StartCoroutine(RespawnAfterDelay());
     }
@@ -563,7 +681,7 @@ public class PlayerMovement : MonoBehaviour
         animator.Update(0f);
 
         jumpsRemaining = 0;
-        vida = vidaMaxima;
+        health = maxHealth;
         isDead = false;
     }
 
@@ -573,15 +691,15 @@ public class PlayerMovement : MonoBehaviour
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        VerificarArmadilha(collision.gameObject);
-        VerificarAterrar(collision);
+        CheckTrap(collision.gameObject);
+        CheckLanding(collision);
     }
 
     void OnCollisionStay2D(Collision2D collision)
     {
-        VerificarArmadilha(collision.gameObject);
+        CheckTrap(collision.gameObject);
         // Para o caso de ter tocado primeiro de lado e depois ficar em cima
-        VerificarAterrar(collision);
+        CheckLanding(collision);
     }
 
     // ---------- Armadilhas ----------
@@ -589,53 +707,53 @@ public class PlayerMovement : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        VerificarArmadilha(other.gameObject);
+        CheckTrap(other.gameObject);
     }
 
     void OnTriggerStay2D(Collider2D other)
     {
-        VerificarArmadilha(other.gameObject);
+        CheckTrap(other.gameObject);
     }
 
-    void VerificarArmadilha(GameObject obj)
+    void CheckTrap(GameObject obj)
     {
-        if (isDead || string.IsNullOrEmpty(tagArmadilha))
+        if (isDead || string.IsNullOrEmpty(trapTag))
             return;
 
         // Aceita "Trap", "trap", "TRAP"...
-        if (string.Equals(obj.tag, tagArmadilha, System.StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(obj.tag, trapTag, System.StringComparison.OrdinalIgnoreCase))
             Die();
     }
 
     void OnCollisionExit2D(Collision2D collision)
     {
         // Saiu do chão (saltou ou caiu de uma plataforma)
-        if (collision.gameObject.CompareTag(tagChao))
-            DefinirNoChao(false);
+        if (collision.gameObject.CompareTag(groundTag))
+            SetGrounded(false);
     }
 
-    void VerificarAterrar(Collision2D collision)
+    void CheckLanding(Collision2D collision)
     {
-        if (!collision.gameObject.CompareTag(tagChao))
+        if (!collision.gameObject.CompareTag(groundTag))
             return;
 
         // Ainda a subir (acabou de saltar) -> não conta
         if (rb.linearVelocity.y > 0.1f)
             return;
 
-        if (!TocaPorCima(collision))
+        if (!TouchesFromAbove(collision))
             return;
 
-        if (jumpsRemaining != SaltosPermitidos())
+        if (jumpsRemaining != AllowedJumps())
         {
-            jumpsRemaining = SaltosPermitidos();
-            LimparTriggersSalto();
+            jumpsRemaining = AllowedJumps();
+            ClearJumpTriggers();
         }
-        DefinirNoChao(true);
+        SetGrounded(true);
     }
 
     // true se algum ponto de contacto está por baixo dos pés (a normal aponta para cima)
-    bool TocaPorCima(Collision2D collision)
+    bool TouchesFromAbove(Collision2D collision)
     {
         for (int i = 0; i < collision.contactCount; i++)
         {

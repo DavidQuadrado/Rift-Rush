@@ -103,7 +103,7 @@ public class MenuVitoria : MonoBehaviour
         }
 
         if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null &&
-            Input.GetAxisRaw("Vertical") != 0f && botaoContinue != null)
+            Controls.ReadVector(Controls.NAVIGATE).y != 0f && botaoContinue != null)
             EventSystem.current.SetSelectedGameObject(botaoContinue.gameObject);
     }
 

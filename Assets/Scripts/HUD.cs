@@ -116,15 +116,15 @@ public class HUD : MonoBehaviour
     void Update()
     {
         // ----- Baterias -----
-        textoBaterias.text = "x " + jogador.baterias;
+        textoBaterias.text = "x " + jogador.batteries;
 
         // ----- Vidas -----
-        if (ultimaVida != -1 && jogador.vida < ultimaVida)
+        if (ultimaVida != -1 && jogador.health < ultimaVida)
         {
-            vidaPerdidaIndice = jogador.vida;
+            vidaPerdidaIndice = jogador.health;
             flashVidaAte = Time.time + 0.35f;
         }
-        ultimaVida = jogador.vida;
+        ultimaVida = jogador.health;
 
         float pulso = (Mathf.Sin(Time.time * 4f) + 1f) * 0.5f;
 
@@ -132,7 +132,7 @@ public class HUD : MonoBehaviour
         {
             Image orbe = orbesVida[i];
 
-            if (i < jogador.vida)
+            if (i < jogador.health)
             {
                 orbe.color = Color.Lerp(corVidaCheia * 0.85f, corVidaCheia, pulso);
                 orbe.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.95f, 1.05f, pulso);
@@ -150,8 +150,8 @@ public class HUD : MonoBehaviour
         }
 
         // ----- Deteta quando uma habilidade é desbloqueada -----
-        bool temDash = jogador.podeDash;
-        bool temSaltoDuplo = jogador.podeSaltoDuplo;
+        bool temDash = jogador.canDash;
+        bool temSaltoDuplo = jogador.canDoubleJump;
 
         if (!primeiraVez && efeitoAoDesbloquear)
         {
@@ -166,10 +166,10 @@ public class HUD : MonoBehaviour
         if (temDash)
         {
             MostrarIcone(iconeDash, true);
-            float fracDash = jogador.DashCooldownFracao;
+            float fracDash = jogador.DashCooldownFraction;
             cooldownDash.fillAmount = fracDash;
             SetAlpha(iconeDash, fracDash > 0f ? 0.45f : 1f);
-            segundosDash.text = fracDash > 0f ? Mathf.CeilToInt(jogador.DashSegundosRestantes).ToString() : "";
+            segundosDash.text = fracDash > 0f ? Mathf.CeilToInt(jogador.DashSecondsRemaining).ToString() : "";
         }
         else
         {
@@ -183,7 +183,7 @@ public class HUD : MonoBehaviour
         if (temSaltoDuplo)
         {
             MostrarIcone(iconeDoubleJump, true);
-            bool djPronto = jogador.DoubleJumpDisponivel;
+            bool djPronto = jogador.DoubleJumpAvailable;
             cooldownDoubleJump.fillAmount = djPronto ? 0f : 1f;
             SetAlpha(iconeDoubleJump, djPronto ? 1f : 0.45f);
         }
@@ -195,7 +195,7 @@ public class HUD : MonoBehaviour
         Pop(iconeDoubleJump, popSaltoAte);
 
         // ----- Mensagem (aparece e desaparece suavemente, a caixa ajusta-se ao texto) -----
-        string msg = jogador.MensagemAtual;
+        string msg = jogador.CurrentMessage;
         if (msg != "" && msg != ultimaMensagem)
         {
             textoMensagem.text = msg;
@@ -282,7 +282,7 @@ public class HUD : MonoBehaviour
         x += larguraNumero + espacoGrupos - 20f;
 
         // ----- Vidas -----
-        int nVidas = Mathf.Max(1, jogador.vidaMaxima);
+        int nVidas = Mathf.Max(1, jogador.maxHealth);
         orbesVida = new Image[nVidas];
         for (int i = 0; i < nVidas; i++)
         {

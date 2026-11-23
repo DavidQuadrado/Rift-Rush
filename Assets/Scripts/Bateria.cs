@@ -86,7 +86,7 @@ public class Bateria : MonoBehaviour
         if (player == null) return;
 
         apanhada = true;
-        player.AdicionarBaterias(quantidade);
+        player.AddBatteries(quantidade);
 
         StartCoroutine(EfeitoApanhar());
     }

@@ -107,8 +107,8 @@ public class Key : MonoBehaviour
         PlayerMovement p = go != null ? go.GetComponent<PlayerMovement>() : null;
         if (p == null) return;
 
-        if (habilidade == Habilidade.SaltoDuplo) p.podeSaltoDuplo = false;
-        if (habilidade == Habilidade.Dash) p.podeDash = false;
+        if (habilidade == Habilidade.SaltoDuplo) p.canDoubleJump = false;
+        if (habilidade == Habilidade.Dash) p.canDash = false;
     }
 
     void Update()
@@ -164,7 +164,7 @@ public class Key : MonoBehaviour
         col.enabled = false;
 
         string texto = AplicarHabilidade();
-        jogador.MostrarMensagem(string.IsNullOrEmpty(mensagem) ? texto : mensagem, duracaoMensagem);
+        jogador.ShowMessage(string.IsNullOrEmpty(mensagem) ? texto : mensagem, duracaoMensagem);
 
         if (som != null)
             AudioSource.PlayClipAtPoint(som, transform.position, volume);
@@ -221,7 +221,7 @@ public class Key : MonoBehaviour
             {
                 if (habilidade == Habilidade.Velocidade) jogador.speed -= valor;
                 if (habilidade == Habilidade.ForcaSalto) jogador.jumpForce -= valor;
-                jogador.MostrarMensagem("O efeito acabou.", 1.5f);
+                jogador.ShowMessage("O efeito acabou.", 1.5f);
             }
         }
 
@@ -236,24 +236,24 @@ public class Key : MonoBehaviour
         switch (habilidade)
         {
             case Habilidade.SaltoDuplo:
-                jogador.DesbloquearSaltoDuplo();
+                jogador.UnlockDoubleJump();
                 return "Ganhaste o SALTO DUPLO!";
 
             case Habilidade.Dash:
-                jogador.podeDash = true;
-                return "Ganhaste o DASH! (" + jogador.teclaDash + ")";
+                jogador.canDash = true;
+                return "Ganhaste o DASH! (" + jogador.DashKeyName + ")";
 
             case Habilidade.Vida:
-                jogador.vida = Mathf.Min(jogador.vida + quantos, jogador.vidaMaxima);
+                jogador.health = Mathf.Min(jogador.health + quantos, jogador.maxHealth);
                 return "+" + quantos + " vida";
 
             case Habilidade.VidaMaxima:
-                jogador.vidaMaxima += quantos;
-                jogador.vida += quantos;
+                jogador.maxHealth += quantos;
+                jogador.health += quantos;
                 return "Vida máxima +" + quantos + "!";
 
             case Habilidade.Baterias:
-                jogador.AdicionarBaterias(quantos);
+                jogador.AddBatteries(quantos);
                 return "+" + quantos + " bateria" + (quantos > 1 ? "s" : "");
 
             case Habilidade.Velocidade:

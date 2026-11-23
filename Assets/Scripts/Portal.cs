@@ -9,7 +9,7 @@ using UnityEngine.Playables;
 [RequireComponent(typeof(Collider2D))]
 public class Portal : MonoBehaviour
 {
-    private const KeyCode TECLA = KeyCode.E;
+    private const string ACAO_INTERAGIR = Controls.INTERACT;   // E / Button North
     private const int CUSTO_BATERIAS = 2;
 
     [Header("Sprites")]
@@ -116,18 +116,18 @@ public class Portal : MonoBehaviour
         {
             avisouPronto = true;
             if (jogador != null)
-                jogador.MostrarMensagem("Portal pronto! Atravessa-o.");
+                jogador.ShowMessage("Portal pronto! Atravessa-o.");
         }
 
         if (construido || !jogadorPerto || jogador == null)
             return;
 
-        if (Input.GetKeyDown(TECLA))
+        if (Controls.WasPressed(ACAO_INTERAGIR))
         {
-            if (jogador.GastarBaterias(CUSTO_BATERIAS))
+            if (jogador.SpendBatteries(CUSTO_BATERIAS))
                 Construir();
             else
-                jogador.MostrarMensagem("Precisas de " + CUSTO_BATERIAS + " baterias! (tens " + jogador.baterias + ")");
+                jogador.ShowMessage("Precisas de " + CUSTO_BATERIAS + " baterias! (tens " + jogador.batteries + ")");
         }
     }
 
@@ -178,9 +178,9 @@ public class Portal : MonoBehaviour
 
         podeAtravessarEm = Time.time + tempoAteAtravessar;
         if (tempoAteAtravessar > 0f)
-            jogador.MostrarMensagem("Portal a ligar... espera " + tempoAteAtravessar + " segundos.", tempoAteAtravessar);
+            jogador.ShowMessage("Portal a ligar... espera " + tempoAteAtravessar + " segundos.", tempoAteAtravessar);
         else
-            jogador.MostrarMensagem("Portal construído! Atravessa-o.");
+            jogador.ShowMessage("Portal construído! Atravessa-o.");
     }
 
     void OnTriggerEnter2D(Collider2D other)

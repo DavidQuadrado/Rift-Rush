@@ -25,7 +25,8 @@ public class Checkpoint : MonoBehaviour
     public float velocidadeAnimacao = 1f;
 
     [Header("Interação")]
-    public KeyCode teclaAtivar = KeyCode.E;
+    [Tooltip("Ação do Input System usada para ativar (E / Button North)")]
+    public string acaoAtivar = Controls.INTERACT;
     [Tooltip("Quantas baterias custa ativar este checkpoint")]
     public int custoBaterias = 2;
     [Tooltip("Arrasta para aqui a imagem TeclaE. O script cria o aviso automaticamente.")]
@@ -157,20 +158,20 @@ public class Checkpoint : MonoBehaviour
 
     void Update()
     {
-        if (jogadorPerto && !ativado && Input.GetKeyDown(teclaAtivar))
+        if (jogadorPerto && !ativado && Controls.WasPressed(acaoAtivar))
         {
             if (jogador == null)
             {
                 AtivarCheckpoint();
             }
-            else if (jogador.GastarBaterias(custoBaterias))
+            else if (jogador.SpendBatteries(custoBaterias))
             {
                 AtivarCheckpoint();
-                jogador.MostrarMensagem("Checkpoint ativado! (-" + custoBaterias + " baterias)");
+                jogador.ShowMessage("Checkpoint ativado! (-" + custoBaterias + " baterias)");
             }
             else
             {
-                jogador.MostrarMensagem("Precisas de " + custoBaterias + " baterias! (tens " + jogador.baterias + ")");
+                jogador.ShowMessage("Precisas de " + custoBaterias + " baterias! (tens " + jogador.batteries + ")");
             }
         }
 
@@ -225,7 +226,7 @@ public class Checkpoint : MonoBehaviour
         jogador = other.GetComponent<PlayerMovement>();
 
         if (mostrarMensagens && !ativado)
-            Debug.Log("[Checkpoint] Jogador perto. Carrega em " + teclaAtivar + " para ativar.");
+            Debug.Log("[Checkpoint] Jogador perto. Carrega em " + Controls.KeyName(acaoAtivar) + " para ativar.");
 
         if (avisoTecla != null && !ativado)
             avisoTecla.SetActive(true);

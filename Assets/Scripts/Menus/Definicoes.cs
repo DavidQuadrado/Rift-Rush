@@ -15,7 +15,8 @@ public class Definicoes : MonoBehaviour
     public Toggle toggleSom;
     public Toggle toggleEcraInteiro;
     public Button botaoVoltar;
-    public KeyCode teclaVoltar = KeyCode.Escape;
+    [Tooltip("Ação do Input System para fechar o painel (Esc / Button East)")]
+    public string acaoVoltar = Controls.CANCEL;
 
     // Avisa quem estiver interessado (ex.: ícone do som no Menu Inicial)
     public static event Action AoMudarSom;
@@ -74,7 +75,7 @@ public class Definicoes : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(teclaVoltar))
+        if (Controls.WasPressed(acaoVoltar))
             Fechar();
     }
 
