@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -22,6 +23,14 @@ public class MenuPrincipal : MonoBehaviour
     [Header("Definições")]
     public Definicoes painelDefinicoes;
 
+    [Header("Dica (PRESS ENTER TO START)")]
+    [Tooltip("Texto da dica. Se vazio, procura o objeto 'Dica'. Com o comando, 'ENTER' passa a ser a imagem do botão A / ✕")]
+    public TMP_Text textoDica;
+    [Tooltip("Palavra da dica que é trocada pelo botão do comando")]
+    public string teclaNaDica = "ENTER";
+
+    string dicaTeclado;
+
     void Awake()
     {
         Time.timeScale = 1f;
@@ -29,11 +38,15 @@ public class MenuPrincipal : MonoBehaviour
         if (botaoSom != null) botaoSom.onClick.AddListener(AlternarSom);
         if (botaoDefinicoes != null) botaoDefinicoes.onClick.AddListener(AbrirDefinicoes);
         Definicoes.AoMudarSom += AtualizarIconeSom;
+        DispositivoAtual.AoMudar += AtualizarTeclas;
+        TeclasUI.AoMudarSprites += AtualizarTeclas;
     }
 
     void OnDestroy()
     {
         Definicoes.AoMudarSom -= AtualizarIconeSom;
+        DispositivoAtual.AoMudar -= AtualizarTeclas;
+        TeclasUI.AoMudarSprites -= AtualizarTeclas;
     }
 
     void Start()
@@ -41,6 +54,26 @@ public class MenuPrincipal : MonoBehaviour
         if (painelDefinicoes != null) painelDefinicoes.gameObject.SetActive(false);
         AtualizarIconeSom();
         Selecionar(botaoStart);
+
+        if (textoDica == null)
+        {
+            foreach (TMP_Text t in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (t.name == "Dica") { textoDica = t; break; }
+        }
+        if (textoDica != null) dicaTeclado = textoDica.text;
+        AtualizarTeclas();
+    }
+
+    // Troca a tecla da dica (e do rodapé, se existir) entre teclado e comando
+    void AtualizarTeclas()
+    {
+        if (textoDica != null && dicaTeclado != null)
+        {
+            TeclasUI.Escrever(textoDica, DispositivoAtual.UsaComando
+                ? dicaTeclado.Replace(teclaNaDica, TeclasUI.Botao("buttonSouth"))
+                : dicaTeclado);
+        }
+        TeclasUI.AtualizarRodape(transform.root);
     }
 
     void Update()

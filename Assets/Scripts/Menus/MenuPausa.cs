@@ -59,6 +59,14 @@ public class MenuPausa : MonoBehaviour
     TMP_Text teclasSaltoDuplo;   // criado no Start, por baixo do nome "Double Jump"
     TMP_Text teclasDash;         // criado no Start, por baixo do nome "Dash"
 
+    // Linhas do cartão CONTROLS (para trocar entre teclado e comando)
+    readonly List<TMP_Text> linhasTeclas = new List<TMP_Text>();
+    readonly List<int> indicesTeclas = new List<int>();
+    string corRotuloTeclas = "9AA3C7";
+
+    void OnEnable()  { DispositivoAtual.AoMudar += AtualizarTeclas; TeclasUI.AoMudarSprites += AtualizarTeclas; }
+    void OnDisable() { DispositivoAtual.AoMudar -= AtualizarTeclas; TeclasUI.AoMudarSprites -= AtualizarTeclas; }
+
     void Awake()
     {
         Pausado = false;
@@ -75,6 +83,7 @@ public class MenuPausa : MonoBehaviour
         CriarCartaoControlos();
         teclasSaltoDuplo = CriarTeclasHabilidade(nomeSaltoDuplo, "Teclas Salto Duplo", "Jump x2");
         teclasDash = CriarTeclasHabilidade(nomeDash, "Teclas Dash", TeclasDaAcao(Controls.DASH));
+        AtualizarTeclas();
     }
 
     void OnDestroy()
@@ -107,7 +116,9 @@ public class MenuPausa : MonoBehaviour
         if (Pausado) return;
         Pausado = true;
         Time.timeScale = 0f;
+        ModuloInputUI.Garantir();   // menus a funcionar com o comando
         if (raiz != null) raiz.SetActive(true);
+        AtualizarTeclas();
         if (jogador != null) jogador.enabled = false;   // não salta/anda enquanto escolhes no menu
         AtualizarInfo();
         Selecionar(botaoResume);
@@ -211,6 +222,7 @@ public class MenuPausa : MonoBehaviour
 
         // Cor do nome da ação = cor do título (mais escura); as teclas ficam claras
         string corRotulo = titulo != null ? ColorUtility.ToHtmlStringRGB(titulo.color) : "9AA3C7";
+        corRotuloTeclas = corRotulo;
 
         // 2 colunas (as mesmas das habilidades)
         int linhasPorColuna = Mathf.CeilToInt(LISTA_TECLAS.GetLength(0) / 2f);
@@ -234,6 +246,8 @@ public class MenuPausa : MonoBehaviour
             t.fontSizeMin = 12f;
             t.richText = true;
             t.text = "<color=#" + corRotulo + ">" + LISTA_TECLAS[i, 0] + "</color>   " + TeclasDaAcao(LISTA_TECLAS[i, 1]);
+            linhasTeclas.Add(t);
+            indicesTeclas.Add(i);
         }
 
         float altura = -yPrimeiraLinha + linhasPorColuna * alturaLinha + 20f;
@@ -272,12 +286,53 @@ public class MenuPausa : MonoBehaviour
         return t;
     }
 
-    // Todas as teclas de teclado de uma ação, ex.: "Enter / L-Ctrl / K"
+    // ---------- Teclado <-> Comando ----------
+
+    // Reescreve as teclas do cartão CONTROLS, do Dash e do rodapé
+    // conforme o jogador esteja a usar o teclado ou o comando.
+    void AtualizarTeclas()
+    {
+        for (int k = 0; k < linhasTeclas.Count; k++)
+        {
+            if (linhasTeclas[k] == null) continue;
+            int i = indicesTeclas[k];
+            TeclasUI.Escrever(linhasTeclas[k], "<color=#" + corRotuloTeclas + ">" + LISTA_TECLAS[i, 0] + "</color>   " + TeclasDaAcao(LISTA_TECLAS[i, 1]));
+        }
+        if (teclasDash != null)
+        {
+            TeclasUI.Escrever(teclasDash, TeclasDaAcao(Controls.DASH));
+        }
+
+        TeclasUI.AtualizarRodape(raiz != null ? raiz.transform : transform);
+    }
+
+    // Botões do comando de uma ação, ex.: "A" (Xbox), "CROSS" (PlayStation)
+    static string BotoesDoComando(InputAction acao)
+    {
+        List<string> botoes = new List<string>();
+        for (int i = 0; i < acao.bindings.Count; i++)
+        {
+            InputBinding b = acao.bindings[i];
+            if (b.isComposite) continue;
+            if (b.isPartOfComposite && (b.name == "up" || b.name == "down")) continue;
+            string caminho = b.effectivePath;
+            if (string.IsNullOrEmpty(caminho) || !caminho.StartsWith("<Gamepad>/")) continue;
+
+            string nome = TeclasUI.Botao(caminho.Substring("<Gamepad>/".Length));
+            if (!botoes.Contains(nome))
+                botoes.Add(nome);
+        }
+        return botoes.Count > 0 ? string.Join(" / ", botoes) : "-";
+    }
+
+    // Todas as teclas de uma ação, ex.: "Enter / L-Ctrl / K" (ou os botões do comando, se estiver a ser usado)
     static string TeclasDaAcao(string nomeAcao)
     {
         InputAction acao = Controls.GetAction(nomeAcao);
         if (acao == null)
             return "?";
+        if (DispositivoAtual.UsaComando)
+            return BotoesDoComando(acao);
 
         List<string> teclas = new List<string>();
         for (int i = 0; i < acao.bindings.Count; i++)

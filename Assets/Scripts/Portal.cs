@@ -32,7 +32,11 @@ public class Portal : MonoBehaviour
 
     [Header("Aviso da tecla E")]
     public Sprite spriteTecla;
+    [Tooltip("(Opcional) Reserva: só aparece se não houver sprite para este botão nos caminhos de TeclasUI.cs")]
+    public Sprite spriteComando;
     public float tamanhoTecla = 4f;
+    [Tooltip("Distância da tecla acima do topo do portal (eixo Y). Podes mudar durante o Play para afinar.")]
+    public float alturaAviso = 0.3f;
 
     [Header("Atravessar")]
     [Tooltip("Segundos depois de construir até o portal deixar ser atravessado")]
@@ -73,6 +77,8 @@ public class Portal : MonoBehaviour
 
             SpriteRenderer sr = avisoTecla.AddComponent<SpriteRenderer>();
             sr.sprite = spriteTecla;
+            // Troca para o botão do comando quando se joga com gamepad
+            avisoTecla.AddComponent<IconeInteracao>().Configurar(spriteTecla, spriteComando, ACAO_INTERAGIR);
             sr.sortingLayerID = spriteRenderer.sortingLayerID;
             sr.sortingOrder = spriteRenderer.sortingOrder + 1;
 
@@ -80,8 +86,7 @@ public class Portal : MonoBehaviour
             if (escalaPai > 0f)
                 avisoTecla.transform.localScale = Vector3.one * (tamanhoTecla / escalaPai);
 
-            Bounds b = spriteRenderer.bounds;
-            avisoTecla.transform.position = new Vector3(b.center.x, b.max.y + 0.3f, transform.position.z);
+            PosicionarAviso();
             avisoTecla.SetActive(false);
         }
 
@@ -103,8 +108,20 @@ public class Portal : MonoBehaviour
             TocarAnimacao(animacaoPorConstruir);
     }
 
+    // Põe a tecla centrada, acima do topo do portal, à distância 'Altura Aviso'
+    void PosicionarAviso()
+    {
+        if (avisoTecla == null) return;
+        Bounds b = spriteRenderer.bounds;
+        avisoTecla.transform.position = new Vector3(b.center.x, b.max.y + alturaAviso, transform.position.z);
+    }
+
     void Update()
     {
+        // Atualiza a posição da tecla (assim a 'Altura Aviso' muda logo no Play)
+        if (avisoTecla != null && avisoTecla.activeSelf)
+            PosicionarAviso();
+
         // A velocidade pode ser mudada no Inspector durante o jogo
         if (usaController && animator != null)
             animator.speed = velocidadeAnimacao;

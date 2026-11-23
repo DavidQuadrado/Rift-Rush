@@ -31,6 +31,8 @@ public class Checkpoint : MonoBehaviour
     public int custoBaterias = 2;
     [Tooltip("Arrasta para aqui a imagem TeclaE. O script cria o aviso automaticamente.")]
     public Sprite spriteTecla;
+    [Tooltip("(Opcional) Reserva: só aparece se não houver sprite para este botão nos caminhos de TeclasUI.cs")]
+    public Sprite spriteComando;
     [Tooltip("Tamanho da tecla no jogo")]
     public float tamanhoTecla = 4f;
     [Tooltip("Order in Layer da tecla (mais alto = mais à frente)")]
@@ -89,6 +91,10 @@ public class Checkpoint : MonoBehaviour
 
         if (avisoTecla != null)
         {
+            // Troca para o botão do comando quando se joga com gamepad
+            if (avisoTecla.GetComponent<SpriteRenderer>() != null && avisoTecla.GetComponent<IconeInteracao>() == null)
+                avisoTecla.AddComponent<IconeInteracao>().Configurar(spriteTecla, spriteComando, acaoAtivar);
+
             // Mantém o mesmo tamanho, seja qual for a escala do checkpoint
             float escalaPai = Mathf.Abs(transform.lossyScale.x);
             if (escalaPai > 0f)

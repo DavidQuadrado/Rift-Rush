@@ -1060,7 +1060,9 @@ MonoBehaviour:
   animacaoConstruido: {fileID: 0}
   velocidadeAnimacao: 1
   spriteTecla: {fileID: -7997924935838440645, guid: f101fe24067ff4a4880d8546caa2ef6c, type: 3}
+  spriteComando: {fileID: 21300000, guid: 996719ae0abf42349b4c3ae1715b0957, type: 3}
   tamanhoTecla: 4
+  alturaAviso: 0.3
   tempoAteAtravessar: 1
 --- !u!61 &843041595
 BoxCollider2D:
@@ -1513,6 +1515,7 @@ MonoBehaviour:
   acaoAtivar: Player/Interact
   custoBaterias: 2
   spriteTecla: {fileID: -7997924935838440645, guid: f101fe24067ff4a4880d8546caa2ef6c, type: 3}
+  spriteComando: {fileID: 21300000, guid: 996719ae0abf42349b4c3ae1715b0957, type: 3}
   tamanhoTecla: 4
   ordemTecla: -1
   avisoTecla: {fileID: 0}
@@ -1579,6 +1582,7 @@ MonoBehaviour:
   custoBaterias: 2
   alcance: 1
   spriteTecla: {fileID: -7997924935838440645, guid: f101fe24067ff4a4880d8546caa2ef6c, type: 3}
+  spriteComando: {fileID: 21300000, guid: 996719ae0abf42349b4c3ae1715b0957, type: 3}
   tamanhoTecla: 4
   alturaAviso: 0.7
   ordemTecla: 20
@@ -2998,51 +3002,48 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   sprite: {fileID: 0}
-  animacoes: {fileID: 0}
-  spriteOlhaParaEsquerda: 0
-  tamanho: 0
-  paramVelocidade: Speed
-  triggerDano: Hurt
-  triggerDano2: Hurt2
-  dano2NaUltimaVida: 1
-  triggerMorte: Death
-  triggerSalto: Jump
-  estadoSalto: Jump
-  triggerDash: Dash
-  estadoDash: Dash
-  paramNoChao: Grounded
-  debugAnimacoes: 0
-  acaoMover: {fileID: 0}
-  acaoSaltar: {fileID: 0}
-  acaoDash: {fileID: 0}
-  nomeAcaoMover: Player/Move
-  nomeAcaoSaltar: Player/Jump
-  nomeAcaoDash: Player/Dash
-  zonaMorta: 0.2
+  animations: {fileID: 0}
+  spriteFacesLeft: 0
+  size: 0
+  speedParam: Speed
+  hurtTrigger: Hurt
+  hurtTrigger2: Hurt2
+  useHurt2OnLastLife: 1
+  deathTrigger: Death
+  jumpTrigger: Jump
+  jumpState: Jump
+  dashTrigger: Dash
+  dashState: Dash
+  groundedParam: Grounded
+  debugAnimations: 0
+  moveActionRef: {fileID: 0}
+  jumpActionRef: {fileID: 0}
+  dashActionRef: {fileID: 0}
+  deadZone: 0.2
   speed: 5
   jumpForce: 13
-  numeroSaltos: 2
-  tagChao: Ground
-  tagArmadilha: Trap
-  podeSaltoDuplo: 1
-  podeDash: 1
+  maxJumps: 2
+  groundTag: Ground
+  trapTag: Trap
+  canDoubleJump: 1
+  canDash: 1
   dashDistance: 3
   dashDuration: 0.2
   dashCooldown: 5
-  invencivelNoDash: 1
-  semAtritoNasParedes: 1
+  invincibleWhileDashing: 1
+  noWallFriction: 1
   respawnDelay: 1
-  velocidadeAnimacaoMorte: 0.8
-  vidaMaxima: 3
-  vida: 3
-  baterias: 0
-  teclasDeTeste: 1
-  teclaDano: 104
-  teclaMorrer: 107
-  maisDaBateria: 1
-  mostrarTextoSimples: 0
-  tamanhoTexto: 32
-  corTexto: {r: 1, g: 1, b: 1, a: 1}
+  deathAnimationSpeed: 0.8
+  maxHealth: 3
+  health: 3
+  batteries: 0
+  debugKeys: 1
+  debugDamageKey: 22
+  debugDieKey: 25
+  plusGivesBattery: 1
+  showSimpleText: 0
+  textSize: 32
+  textColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!95 &2113295047
 Animator:
   serializedVersion: 7

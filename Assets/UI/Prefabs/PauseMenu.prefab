@@ -4500,6 +4500,14 @@ MonoBehaviour:
   spriteBloqueada: {fileID: 21300000, guid: f77c83a16c67ebc4d9ccd37463d16b1c, type: 3}
   tituloExplicacao: {fileID: 5425364234122393336}
   textoExplicacao: {fileID: 1771196903848824220}
+  spritesComando:
+    A: {fileID: 21300000, guid: 943cfc702f7542828574e2944d6aa9ec, type: 3}
+    B: {fileID: 21300000, guid: 996719ae0abf42349b4c3ae1715b0957, type: 3}
+    X: {fileID: 21300000, guid: 52113faa45cd4d38ad0f3fe94bf191a7, type: 3}
+    Y: {fileID: 21300000, guid: e8edcdc8d2c640468fa567bf2f1f27f3, type: 3}
+    Start: {fileID: 0}
+    DPad: {fileID: 0}
+    Analogico: {fileID: 0}
 --- !u!1 &6193221388797018653
 GameObject:
   m_ObjectHideFlags: 0

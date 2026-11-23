@@ -29,6 +29,8 @@ public class Portao : MonoBehaviour
     [Header("Aviso da tecla E")]
     [Tooltip("Arrasta para aqui a imagem TeclaE. O script cria o aviso automaticamente.")]
     public Sprite spriteTecla;
+    [Tooltip("(Opcional) Reserva: só aparece se não houver sprite para este botão nos caminhos de TeclasUI.cs")]
+    public Sprite spriteComando;
     [Tooltip("Tamanho da tecla no jogo")]
     public float tamanhoTecla = 4f;
     [Tooltip("Distância da tecla acima do topo do portão")]
@@ -133,6 +135,8 @@ public class Portao : MonoBehaviour
         avisoTecla.transform.SetParent(transform);
         SpriteRenderer sr = avisoTecla.AddComponent<SpriteRenderer>();
         sr.sprite = spriteTecla;
+        // Troca para o botão do comando quando se joga com gamepad
+        avisoTecla.AddComponent<IconeInteracao>().Configurar(spriteTecla, spriteComando, acaoAbrir);
         sr.sortingLayerID = spriteRenderer.sortingLayerID;
         sr.sortingOrder = ordemTecla;
 
