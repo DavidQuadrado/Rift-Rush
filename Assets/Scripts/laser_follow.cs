@@ -102,6 +102,7 @@ public class LaserFollow : MonoBehaviour
 
         GameObject laser = new GameObject("Laser");
         laser.transform.position = origem;
+        Sons.TocarEm(Sons.LASER, origem, 0.7f);
         laser.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
 
         SpriteRenderer sr = laser.AddComponent<SpriteRenderer>();
@@ -201,6 +202,9 @@ public class TiroLaserFollow : MonoBehaviour
 
     void Update()
     {
+        // som do laser a voar (para quando acerta)
+        Sons.LoopEm(this, Sons.LASER_VOO, !acertou && maquina != null, transform.position, Sons.volumeLaserVoo);
+
         if (acertou || maquina == null) return;
 
         // Estado 2: WAY

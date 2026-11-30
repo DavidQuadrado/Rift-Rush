@@ -156,6 +156,7 @@ public class PlayerMovement : MonoBehaviour
     private bool facingLeft = false;
 
     private bool isDashing = false;
+    private bool somNoChao = false;   // para o som das rodas do skate
     private float dashTimer = 0f;
     private float dashSpeed;
     private float dashDirection;
@@ -297,6 +298,10 @@ public class PlayerMovement : MonoBehaviour
                 AddBatteries(1);
         }
 
+        // Som das rodas do skate: só no chão e a andar
+        Sons.Loop(this, Sons.SKATE_LOOP,
+                  !isDead && !isDashing && somNoChao && Mathf.Abs(rb.linearVelocity.x) > 0.5f, Sons.volumeSkate);
+
         if (isDead || isDashing)
             return;
 
@@ -338,6 +343,7 @@ public class PlayerMovement : MonoBehaviour
             // Os dois saltos usam a animação Jump
             bool firstJump = jumpsRemaining == AllowedJumps();
             AnimateJump();
+            Sons.Tocar(firstJump ? Sons.SALTO : Sons.SALTO_DUPLO);
 
             if (debugAnimations)
                 Debug.Log("[Player] " + (firstJump ? "1.º salto" : "Salto duplo")
@@ -472,6 +478,7 @@ public class PlayerMovement : MonoBehaviour
         nextDashTime = Time.time + dashCooldown;
 
         AnimateDash();
+        Sons.Tocar(Sons.DASH);
     }
 
     // O dash tem PRIORIDADE: salta logo para a animação de dash,
@@ -497,6 +504,7 @@ public class PlayerMovement : MonoBehaviour
 
     void SetGrounded(bool value)
     {
+        somNoChao = value;
         if (hasGroundedParam)
             animator.SetBool(groundedParam, value);
     }
@@ -517,6 +525,8 @@ public class PlayerMovement : MonoBehaviour
             Die();
             return;
         }
+
+        Sons.Tocar(Sons.DANO);
 
         // Escolhe qual animação de dano usar
         bool useHurt2;
@@ -635,6 +645,8 @@ public class PlayerMovement : MonoBehaviour
 
         isDead = true;
         isDashing = false;
+        Sons.Tocar(Sons.MORTE);
+        Sons.Loop(this, Sons.SKATE_LOOP, false);
 
         // Congela o boneco onde morreu (não sobe, não cai, não é empurrado)
         deathPosition = transform.position;
@@ -746,6 +758,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (jumpsRemaining != AllowedJumps())
         {
+            if (!isDead) Sons.Tocar(Sons.ATERRAR, 0.7f);
             jumpsRemaining = AllowedJumps();
             ClearJumpTriggers();
         }

@@ -8,8 +8,12 @@ using UnityEngine.UI;
 // - O texto fica branco quando está selecionado e azul-acinzentado quando não está.
 // - Mostra a seta (opcional) só no botão selecionado.
 [RequireComponent(typeof(Button))]
-public class BotaoMenu : MonoBehaviour, IPointerEnterHandler
+public class BotaoMenu : MonoBehaviour, IPointerEnterHandler, ISelectHandler
 {
+    // último frame em que havia um botão selecionado (para o som de mudar de opção
+    // só tocar quando se passa de um botão para outro, e não quando o menu abre)
+    static int ultimoFrameSelecionado = -10;
+
     public TMP_Text texto;
     [Tooltip("Seta ao lado do botão (opcional). Só aparece quando o botão está selecionado.")]
     public GameObject seta;
@@ -21,6 +25,13 @@ public class BotaoMenu : MonoBehaviour, IPointerEnterHandler
     void Awake()
     {
         botao = GetComponent<Button>();
+        botao.onClick.AddListener(() => Sons.TocarUI(Sons.MENU_SELECIONAR, 1));
+    }
+
+    public void OnSelect(BaseEventData dados)
+    {
+        if (Time.frameCount - ultimoFrameSelecionado <= 2)
+            Sons.TocarUI(Sons.MENU_MOVER, 0);
     }
 
     public void OnPointerEnter(PointerEventData dados)
@@ -32,6 +43,7 @@ public class BotaoMenu : MonoBehaviour, IPointerEnterHandler
     void Update()
     {
         bool selecionado = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject;
+        if (selecionado) ultimoFrameSelecionado = Time.frameCount;
         if (texto != null) texto.color = selecionado ? corSelecionado : corNormal;
         if (seta != null && seta.activeSelf != selecionado) seta.SetActive(selecionado);
     }

@@ -164,6 +164,7 @@ public class Key : MonoBehaviour
         col.enabled = false;
 
         string texto = AplicarHabilidade();
+        Sons.Tocar(habilidade == Habilidade.Baterias ? Sons.BATERIA : Sons.HABILIDADE);
         jogador.ShowMessage(string.IsNullOrEmpty(mensagem) ? texto : mensagem, duracaoMensagem);
 
         if (som != null)

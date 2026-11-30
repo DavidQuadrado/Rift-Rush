@@ -61,6 +61,7 @@ public class MenuVitoria : MonoBehaviour
     {
         if (Visivel) return;
         Visivel = true;
+        Sons.Tocar(Sons.VITORIA);
         Time.timeScale = 0f;
         PlayerMovement jogador = FindFirstObjectByType<PlayerMovement>();
         if (jogador != null) jogador.enabled = false;

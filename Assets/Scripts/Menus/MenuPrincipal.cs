@@ -87,6 +87,7 @@ public class MenuPrincipal : MonoBehaviour
 
     public void Comecar()
     {
+        Sons.TocarUI(Sons.MENU_START, 5);
         Checkpoint.existeCheckpointAtivo = false;   // começa do início, não de um checkpoint antigo
         Time.timeScale = 1f;
         SceneManager.LoadScene(cenaDoJogo);

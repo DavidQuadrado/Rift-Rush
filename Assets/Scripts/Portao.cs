@@ -180,12 +180,14 @@ public class Portao : MonoBehaviour
             }
             else if (jogador.SpendBatteries(custoBaterias))
             {
+                Sons.Tocar(Sons.GASTAR);
                 Abrir();
                 jogador.ShowMessage("Portão aberto! (-" + custoBaterias + " baterias)");
             }
             else
             {
                 int faltam = custoBaterias - jogador.batteries;
+                Sons.Tocar(Sons.SEM_BATERIAS);
                 jogador.ShowMessage("Precisas de " + custoBaterias + " baterias para abrir! (faltam " + faltam + ")");
             }
         }
@@ -195,6 +197,7 @@ public class Portao : MonoBehaviour
     {
         if (aberto) return;
         aberto = true;
+        Sons.Tocar(Sons.PORTAO_ABRIR);
 
         if (TemTrigger(animator, triggerAbrir))
             animator.SetTrigger(triggerAbrir);

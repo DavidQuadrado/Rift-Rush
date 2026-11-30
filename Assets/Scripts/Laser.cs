@@ -161,6 +161,7 @@ public class Laser : MonoBehaviour
 
         GameObject laser = new GameObject("Laser");
         laser.transform.position = origem;
+        Sons.TocarEm(Sons.LASER, origem, 0.7f);
         laser.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
 
         // O desenho fica num objeto filho, para poder ser centrado no ponto de saída
@@ -336,6 +337,9 @@ public class TiroLaser : MonoBehaviour
 
     void Update()
     {
+        // som do laser a voar (para quando acerta)
+        Sons.LoopEm(this, Sons.LASER_VOO, !acertou && maquina != null, transform.position, Sons.volumeLaserVoo);
+
         if (acertou || maquina == null) return;
 
         // Sem física: move o laser diretamente

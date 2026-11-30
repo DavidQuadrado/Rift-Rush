@@ -87,6 +87,7 @@ public class Bateria : MonoBehaviour
 
         apanhada = true;
         player.AddBatteries(quantidade);
+        Sons.Tocar(Sons.BATERIA);
 
         StartCoroutine(EfeitoApanhar());
     }

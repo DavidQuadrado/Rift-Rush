@@ -29,6 +29,7 @@ public class Trator : MonoBehaviour
     private float direcao;
     private float velocidadeQueda = 0f;
     private bool noChao = false;
+    private bool aMexer = false;   // para o som do motor
     private GameObject[] obstaculos = new GameObject[0];
 
     void Awake()
@@ -53,8 +54,20 @@ public class Trator : MonoBehaviour
         EncontrarObstaculos();
     }
 
+    // Som do motor/passos enquanto anda
+    void Update()
+    {
+        Sons.LoopEm(this, Sons.ROBO_MOTOR, aMexer, transform.position, Sons.volumeRobo);
+    }
+
+    void OnDisable()
+    {
+        Sons.Loop(this, Sons.ROBO_MOTOR, false);
+    }
+
     void FixedUpdate()
     {
+        aMexer = false;
         if (!noChao)
         {
             Cair();
@@ -72,6 +85,7 @@ public class Trator : MonoBehaviour
         }
 
         Mover(Vector2.right * direcao * velocidade * Time.fixedDeltaTime);
+        aMexer = true;
         spriteRenderer.flipX = (direcao < 0f) != inverterSprite;
     }
 

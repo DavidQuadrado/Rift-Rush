@@ -88,6 +88,7 @@ public class Definicoes : MonoBehaviour
     public void Fechar()
     {
         if (!gameObject.activeSelf) return;
+        Sons.TocarUI(Sons.MENU_VOLTAR, 3);
         gameObject.SetActive(false);
         FrameFechado = Time.frameCount;
         Action a = aoFechar;

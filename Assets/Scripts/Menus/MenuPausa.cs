@@ -115,6 +115,7 @@ public class MenuPausa : MonoBehaviour
     {
         if (Pausado) return;
         Pausado = true;
+        Sons.TocarUI(Sons.PAUSA_ABRIR, 5);
         Time.timeScale = 0f;
         ModuloInputUI.Garantir();   // menus a funcionar com o comando
         if (raiz != null) raiz.SetActive(true);
@@ -128,6 +129,7 @@ public class MenuPausa : MonoBehaviour
     {
         if (!Pausado) return;
         Pausado = false;
+        Sons.TocarUI(Sons.PAUSA_FECHAR, 5);
         Time.timeScale = 1f;
         if (painelDefinicoes != null) painelDefinicoes.gameObject.SetActive(false);
         if (raiz != null) raiz.SetActive(false);

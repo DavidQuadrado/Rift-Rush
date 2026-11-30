@@ -142,9 +142,15 @@ public class Portal : MonoBehaviour
         if (Controls.WasPressed(ACAO_INTERAGIR))
         {
             if (jogador.SpendBatteries(CUSTO_BATERIAS))
+            {
+                Sons.Tocar(Sons.GASTAR);
                 Construir();
+            }
             else
+            {
+                Sons.Tocar(Sons.SEM_BATERIAS);
                 jogador.ShowMessage("Precisas de " + CUSTO_BATERIAS + " baterias! (tens " + jogador.batteries + ")");
+            }
         }
     }
 
@@ -179,6 +185,7 @@ public class Portal : MonoBehaviour
     void Construir()
     {
         construido = true;
+        Sons.Tocar(Sons.PORTAL_CONSTRUIR);
 
         if (usaController)
             animator.SetTrigger(triggerConstruir);
@@ -243,6 +250,7 @@ public class Portal : MonoBehaviour
     void TerminarJogo()
     {
         jogoTerminou = true;
+        Sons.Tocar(Sons.PORTAL_ENTRAR);
 
         // Se a cena tiver o ecrã de vitória (VictoryMenu), é ele que aparece
         MenuVitoria vitoria = FindFirstObjectByType<MenuVitoria>();

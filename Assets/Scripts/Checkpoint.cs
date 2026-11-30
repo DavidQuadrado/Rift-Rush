@@ -172,11 +172,13 @@ public class Checkpoint : MonoBehaviour
             }
             else if (jogador.SpendBatteries(custoBaterias))
             {
+                Sons.Tocar(Sons.GASTAR);
                 AtivarCheckpoint();
                 jogador.ShowMessage("Checkpoint ativado! (-" + custoBaterias + " baterias)");
             }
             else
             {
+                Sons.Tocar(Sons.SEM_BATERIAS);
                 jogador.ShowMessage("Precisas de " + custoBaterias + " baterias! (tens " + jogador.batteries + ")");
             }
         }
@@ -253,6 +255,7 @@ public class Checkpoint : MonoBehaviour
         if (ativado) return;
 
         ativado = true;
+        Sons.Tocar(Sons.CHECKPOINT);
 
         // Depois de carregar em E fica INTEIRO
         if (usaController)
