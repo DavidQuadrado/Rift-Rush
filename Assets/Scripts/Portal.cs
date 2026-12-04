@@ -40,7 +40,7 @@ public class Portal : MonoBehaviour
 
     [Header("Atravessar")]
     [Tooltip("Segundos depois de construir até o portal deixar ser atravessado")]
-    public float tempoAteAtravessar = 3f;
+    public float tempoAteAtravessar = 5f;
 
     private SpriteRenderer spriteRenderer;
     private GameObject avisoTecla;
@@ -133,7 +133,7 @@ public class Portal : MonoBehaviour
         {
             avisouPronto = true;
             if (jogador != null)
-                jogador.ShowMessage("Portal pronto! Atravessa-o.");
+                jogador.ShowMessage("Portal is Ready to Use!");
         }
 
         if (construido || !jogadorPerto || jogador == null)
@@ -149,7 +149,7 @@ public class Portal : MonoBehaviour
             else
             {
                 Sons.Tocar(Sons.SEM_BATERIAS);
-                jogador.ShowMessage("Precisas de " + CUSTO_BATERIAS + " baterias! (tens " + jogador.batteries + ")");
+                jogador.ShowMessage("Need " + CUSTO_BATERIAS + " batteries! (Own " + jogador.batteries + ")");
             }
         }
     }
@@ -202,9 +202,9 @@ public class Portal : MonoBehaviour
 
         podeAtravessarEm = Time.time + tempoAteAtravessar;
         if (tempoAteAtravessar > 0f)
-            jogador.ShowMessage("Portal a ligar... espera " + tempoAteAtravessar + " segundos.", tempoAteAtravessar);
+            jogador.ShowMessage("Building and Reseting Portal ... wait " + tempoAteAtravessar + " seconds.", tempoAteAtravessar);
         else
-            jogador.ShowMessage("Portal construído! Atravessa-o.");
+            jogador.ShowMessage("Portal is Ready to Use!");
     }
 
     void OnTriggerEnter2D(Collider2D other)

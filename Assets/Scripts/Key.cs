@@ -238,11 +238,11 @@ public class Key : MonoBehaviour
         {
             case Habilidade.SaltoDuplo:
                 jogador.UnlockDoubleJump();
-                return "Ganhaste o SALTO DUPLO!";
+                return "New Skill Unlocked - DOUBLE JUMP!";
 
             case Habilidade.Dash:
                 jogador.canDash = true;
-                return "Ganhaste o DASH! (" + jogador.DashKeyName + ")";
+                return "New Skill Unlocked - DASH! ( PRESS - " + jogador.DashKeyName + ")";
 
             case Habilidade.Vida:
                 jogador.health = Mathf.Min(jogador.health + quantos, jogador.maxHealth);

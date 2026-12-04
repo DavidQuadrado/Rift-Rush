@@ -174,12 +174,12 @@ public class Checkpoint : MonoBehaviour
             {
                 Sons.Tocar(Sons.GASTAR);
                 AtivarCheckpoint();
-                jogador.ShowMessage("Checkpoint ativado! (-" + custoBaterias + " baterias)");
+                jogador.ShowMessage("New CheckPoint Activated! (-" + custoBaterias + " batteries)");
             }
             else
             {
                 Sons.Tocar(Sons.SEM_BATERIAS);
-                jogador.ShowMessage("Precisas de " + custoBaterias + " baterias! (tens " + jogador.batteries + ")");
+                jogador.ShowMessage("Need " + custoBaterias + " batteries! (Own " + jogador.batteries + ")");
             }
         }
 

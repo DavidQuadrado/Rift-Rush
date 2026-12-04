@@ -182,13 +182,13 @@ public class Portao : MonoBehaviour
             {
                 Sons.Tocar(Sons.GASTAR);
                 Abrir();
-                jogador.ShowMessage("Portão aberto! (-" + custoBaterias + " baterias)");
+                jogador.ShowMessage("Gate Opening! (-" + custoBaterias + " batteries)");
             }
             else
             {
                 int faltam = custoBaterias - jogador.batteries;
                 Sons.Tocar(Sons.SEM_BATERIAS);
-                jogador.ShowMessage("Precisas de " + custoBaterias + " baterias para abrir! (faltam " + faltam + ")");
+                jogador.ShowMessage("Need " + custoBaterias + " batteries to open the gate! (Missing " + faltam + ")");
             }
         }
     }
