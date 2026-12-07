@@ -24,7 +24,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 112}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 16626
+  controlID: 191
   draggingID: 0
 --- !u!114 &2
 MonoBehaviour:
@@ -155,7 +155,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 112}
   m_MaxSize: {x: 16192, y: 16192}
   vertical: 1
-  controlID: 16627
+  controlID: 192
   draggingID: 0
 --- !u!114 &4
 MonoBehaviour:
@@ -181,7 +181,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 56}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 16628
+  controlID: 193
   draggingID: 0
 --- !u!114 &5
 MonoBehaviour:
@@ -251,14 +251,12 @@ MonoBehaviour:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
       m_SelectedIDs:
-      - m_Data: 51034
+      - m_Data: 48604
       m_LastClickedID:
-        m_Data: 0
+        m_Data: 48604
       m_ExpandedIDs:
-      - m_Data: -2108
-      - m_Data: 49334
-      - m_Data: 49432
-      - m_Data: 49738
+      - m_Data: -1356
+      - m_Data: 48906
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -312,7 +310,7 @@ MonoBehaviour:
   - {fileID: 9}
   - {fileID: 10}
   m_Selected: 1
-  m_LastSelected: 2
+  m_LastSelected: 0
 --- !u!114 &8
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -810,9 +808,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 11.155809, y: 25.906853, z: 0.023113323}
+    m_Target: {x: 32.084232, y: 18.8376, z: 0.025678787}
     speed: 2
-    m_Value: {x: 11.155809, y: 25.906853, z: 0.023113323}
+    m_Value: {x: 32.084232, y: 18.8376, z: 0.025678787}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -862,9 +860,9 @@ MonoBehaviour:
     speed: 2
     m_Value: {x: 0, y: 0, z: 0, w: 1}
   m_Size:
-    m_Target: 4.7676
+    m_Target: 4.5110703
     speed: 2
-    m_Value: 4.7676
+    m_Value: 4.5110703
   m_Ortho:
     m_Target: 1
     speed: 2
@@ -1097,7 +1095,7 @@ MonoBehaviour:
     m_DynamicPanelBehavior: 0
   m_LockTracker:
     m_IsLocked: 0
-  m_LastSelectedObjectID: 51034
+  m_LastSelectedObjectID: 0
 --- !u!114 &11
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -1174,7 +1172,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/Animation/Player_Cyber
+    - Assets
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -1184,7 +1182,7 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets/Animation/Player_Cyber
+  - Assets
   m_LastFoldersGridSize: -1
   m_LastProjectPath: C:\Users\quadr\Desktop\Unity\Rush
   m_LockTracker:
@@ -1193,14 +1191,12 @@ MonoBehaviour:
   m_FolderTreeState:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs:
-    - m_Data: 94830
+    - m_Data: 50518
     m_LastClickedID:
-      m_Data: 94830
+      m_Data: 50518
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 51248
-    - m_Data: 51250
-    - m_Data: 51510
+    - m_Data: 50518
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1233,8 +1229,7 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 51248
-    - m_Data: 51250
+    - m_Data: 50518
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1262,9 +1257,9 @@ MonoBehaviour:
       m_ResourceFile: 
   m_ListAreaState:
     m_SelectedInstanceIDs:
-    - m_Data: 51034
-    m_LastClickedInstanceID: 51034
-    m_HadKeyboardFocusLastEvent: 1
+    - m_Data: 48604
+    m_LastClickedInstanceID: 48604
+    m_HadKeyboardFocusLastEvent: 0
     m_ExpandedInstanceIDs:
     - m_Data: 53728
     - m_Data: 53698
