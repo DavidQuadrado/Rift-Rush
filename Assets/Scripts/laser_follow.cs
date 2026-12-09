@@ -14,8 +14,13 @@ public class LaserFollow : MonoBehaviour
     public Sprite spriteShot;
     [Tooltip("Sprite enquanto o laser viaja")]
     public Sprite spriteWay;
-    [Tooltip("Sprite quando o laser bate em algo")]
+    [Tooltip("Sprite quando o laser bate em algo. Se ficar vazio, usa o lasers_5 (Sprites/lasers.png).")]
     public Sprite spriteOnHit;
+
+    // Sprite usada quando o 'Sprite On Hit' está vazio
+    public const string CAMINHO_ON_HIT = "Assets/Sprites/lasers.png#lasers_5";
+    // Usado por Assets/Editor/IncluirBotoesNaBuild.cs para esta sprite ir para a build
+    public static string[] TodosCaminhos() { return new[] { CAMINHO_ON_HIT }; }
 
     [Header("Tamanho de cada estado")]
     public float tamanhoShot = 3f;
@@ -27,6 +32,19 @@ public class LaserFollow : MonoBehaviour
     public float duracaoShot = 0.1f;
     [Tooltip("Segundos que o sprite OnHit fica antes de o laser desaparecer")]
     public float duracaoOnHit = 0.2f;
+
+    [Header("Explosão ao bater no chão (Sprite On Hit = lasers_5)")]
+    [Tooltip("Ligado = quando bate num Ground mostra o Sprite On Hit direito (sem rodar com o laser)")]
+    public bool explodirNoChao = true;
+    [Tooltip("Segundos que a explosão fica no ecrã")]
+    public float duracaoExplosao = 0.35f;
+
+    [Header("Hitbox do laser")]
+    [Tooltip("Altura da hitbox, em relação à altura da imagem do laser (1 = imagem toda). " +
+             "O feixe ocupa só ~15-20% da imagem, por isso 0.2 fica justo ao desenho.")]
+    [Range(0.02f, 1f)] public float espessuraHitbox = 0.2f;
+    [Tooltip("Comprimento da hitbox, em relação ao comprimento da imagem do laser (1 = imagem toda)")]
+    [Range(0.05f, 1f)] public float comprimentoHitbox = 0.9f;
 
     [Header("Laser")]
     public float velocidadeLaser = 8f;
@@ -55,6 +73,19 @@ public class LaserFollow : MonoBehaviour
     {
         meuSprite = GetComponent<SpriteRenderer>();
         proximoDisparo = Time.time + atrasoInicial;
+
+        // Sem 'Sprite On Hit' no Inspector: usa o lasers_5
+        if (spriteOnHit == null)
+        {
+#if UNITY_EDITOR
+            spriteOnHit = TeclasUI.CarregarNoEditor(CAMINHO_ON_HIT);
+#else
+            SpritesDosCaminhos lista = Resources.Load<SpritesDosCaminhos>(SpritesDosCaminhos.NOME);
+            if (lista != null) spriteOnHit = lista.Procurar(CAMINHO_ON_HIT);
+#endif
+            if (spriteOnHit == null)
+                Debug.LogWarning("[LaserFollow] Não encontrei a sprite '" + CAMINHO_ON_HIT + "'. Arrasta-a para o 'Sprite On Hit'.", this);
+        }
 
         if (atravessarChaoDaMaquina)
             EncontrarChaoDaMaquina();
@@ -181,6 +212,11 @@ public class TiroLaserFollow : MonoBehaviour
     private float fimShot;
     private bool emViagem = false;
     private bool acertou = false;
+    // Ground de onde o laser sai (o chão da máquina / onde nasce): só é atravessado enquanto o CENTRO do laser ainda está dentro dele.
+    // Depois de sair dele, qualquer Ground (mesmo esse) volta a parar o laser.
+    // O chão é detetado pela linha que o centro do laser percorre (a caixa do sprite é muito maior do que o desenho).
+    private Vector2 posAnterior;
+    private readonly System.Collections.Generic.List<Collider2D> groundDaSaida = new System.Collections.Generic.List<Collider2D>();
 
     public void Iniciar(LaserFollow dono, Vector2 dir)
     {
@@ -189,6 +225,10 @@ public class TiroLaserFollow : MonoBehaviour
         col = GetComponent<BoxCollider2D>();
         rb = GetComponent<Rigidbody2D>();
         origem = transform.position;
+
+        foreach (Collider2D c in Physics2D.OverlapPointAll(origem))
+            if (c.CompareTag("Ground") && !groundDaSaida.Contains(c)) groundDaSaida.Add(c);
+        posAnterior = origem;
 
         // Estado 1: SHOT
         if (maquina.spriteShot != null)
@@ -238,15 +278,8 @@ public class TiroLaserFollow : MonoBehaviour
         }
         else if (other.CompareTag("Ground"))
         {
-            // Atravessa o chão onde a máquina está pousada
-            if (maquina.chaoIgnorado.Contains(other))
-                return;
-
-            // Atravessa o chão onde o laser nasceu (ponto de disparo dentro do chão)
-            if (other.OverlapPoint(origem))
-                return;
-
-            Acertar();
+            // O chão é tratado no FixedUpdate (pelo centro do laser), para bater no sítio certo
+            return;
         }
     }
 
@@ -268,6 +301,59 @@ public class TiroLaserFollow : MonoBehaviour
         }
     }
 
+    // Em cada passo de física segue a linha que a PONTA da frente do laser percorreu:
+    // assim que a ponta entra num Ground, o laser pára aí (antes de o desenho passar para o outro lado)
+    void FixedUpdate()
+    {
+        if (acertou || maquina == null) return;
+
+        Vector2 atual = rb.position;
+        // o centro já saiu do chão de onde nasceu? então esse chão volta a contar
+        groundDaSaida.RemoveAll(c => c == null || !c.enabled || !c.OverlapPoint(atual));
+
+        Vector2 ponta = atual + PontaRelativa();   // ponta da frente do desenho (o laser aponta para a direita do objeto)
+        float maisPerto = float.MaxValue;
+        Vector2 ponto = ponta;
+        foreach (RaycastHit2D h in Physics2D.LinecastAll(posAnterior, ponta))
+        {
+            Collider2D c = h.collider;
+            if (c == null || c.isTrigger || !c.CompareTag("Ground") || groundDaSaida.Contains(c)) continue;
+            if (c.transform.IsChildOf(maquina.transform)) continue;
+            if (h.distance < maisPerto) { maisPerto = h.distance; ponto = h.point; }
+        }
+        posAnterior = ponta;
+
+        if (maisPerto < float.MaxValue)
+        {
+            rb.position = ponto;
+            transform.position = new Vector3(ponto.x, ponto.y, transform.position.z);
+            if (maquina.explodirNoChao) Explodir();
+            else Acertar();
+        }
+    }
+
+    // Da posição do laser até à ponta da frente do desenho (segue o 'Comprimento Hitbox' e o pivot do sprite)
+    Vector2 PontaRelativa()
+    {
+        if (sr == null || sr.sprite == null) return Vector2.zero;
+        Bounds b = sr.sprite.bounds;   // em coordenadas do próprio laser
+        Vector3 local = new Vector3(b.center.x + b.extents.x * maquina.comprimentoHitbox, b.center.y, 0f);
+        return (Vector2)(transform.TransformPoint(local) - transform.position);
+    }
+
+    // Explosão no chão: mostra só o Sprite On Hit (lasers_5), direito, e depois desaparece
+    void Explodir()
+    {
+        acertou = true;
+        rb.linearVelocity = Vector2.zero;
+        col.enabled = false;
+
+        if (maquina.spriteOnHit == null) { Destroy(gameObject); return; }
+        transform.rotation = Quaternion.identity;   // fica como no PNG (não roda com a direção do laser)
+        MudarSprite(maquina.spriteOnHit, maquina.tamanhoOnHit);
+        Destroy(gameObject, Mathf.Max(0.01f, maquina.duracaoExplosao));
+    }
+
     void MudarSprite(Sprite novo, float tamanho)
     {
         if (novo == null) return;
@@ -276,7 +362,8 @@ public class TiroLaserFollow : MonoBehaviour
         // O collider acompanha o tamanho do novo sprite (só enquanto está ativo)
         if (col.enabled)
         {
-            col.size = novo.bounds.size;
+            // hitbox fina: só a parte do feixe (ver 'Espessura Hitbox' / 'Comprimento Hitbox')
+            col.size = new Vector2(novo.bounds.size.x * maquina.comprimentoHitbox, novo.bounds.size.y * maquina.espessuraHitbox);
             col.offset = novo.bounds.center;
         }
     }

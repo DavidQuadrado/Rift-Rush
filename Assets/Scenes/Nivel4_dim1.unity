@@ -234,31 +234,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HUD
   jogador: {fileID: 0}
   spriteBateria: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
-  spriteDash: {fileID: 1581100681859306766, guid: b5060551e6719754392b969049780dd5, type: 3}
-  spriteDoubleJump: {fileID: 6286643261106798013, guid: 4af31e933e068ec4f963d83e4f0bd18a, type: 3}
-  fonte: {fileID: 11400000, guid: c0a34a94923dfb747a7c8aaac81f10e2, type: 2}
+  escala: 4
   distanciaTopo: 30
-  tamanhoHabilidade: 88
-  tamanhoBateria: 70
-  tamanhoNumero: 58
-  tamanhoVida: 48
-  espaco: 12
-  espacoGrupos: 34
-  margemPainel: 16
-  mostrarPainel: 1
-  corPainel: {r: 0, g: 0, b: 0, a: 0.45}
-  corSlot: {r: 0.1, g: 0.1, b: 0.12, a: 0.95}
-  corVidaCheia: {r: 0.25, g: 1, b: 0.6, a: 1}
-  corVidaVazia: {r: 0.32, g: 0.32, b: 0.32, a: 1}
-  corCooldown: {r: 0, g: 0, b: 0, a: 0.7}
-  corNumero: {r: 1, g: 1, b: 1, a: 1}
+  duracaoFramePerderVida: 0.08
+  corBrilhoVida: {r: 0.22352941, g: 1, b: 0.56078434, a: 1}
+  intensidadeBrilhoVida: 0.45
+  efeitoAoDesbloquear: 1
+  fonte: {fileID: 11400000, guid: c0a34a94923dfb747a7c8aaac81f10e2, type: 2}
+  corTextoTopo: {r: 0.9490196, g: 0.9254902, b: 1, a: 1}
+  corTextoBase: {r: 0.72156864, g: 0.98039216, b: 1, a: 1}
+  tamanhoNumero: 50
+  tamanhoX: 0.7
+  espacoXNumero: 0.3
   corMensagem: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   corBordaMensagem: {r: 0, g: 0.9, b: 1, a: 1}
   tamanhoMensagem: 40
   margemMensagem: 26
-  esconderBloqueadas: 1
-  alphaBloqueada: 0.15
-  efeitoAoDesbloquear: 1
 --- !u!4 &68292519
 Transform:
   m_ObjectHideFlags: 0
@@ -1264,6 +1255,10 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  explodirNoChao: 1
+  duracaoExplosao: 0.35
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   velocidadeLaser: 3
   alcance: 10
   intervalo: 2
@@ -1291,6 +1286,8 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   direcao: 3
   larguraDetecao: 1.5
   velocidadeLaser: 5
@@ -1703,6 +1700,10 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  explodirNoChao: 1
+  duracaoExplosao: 0.35
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   velocidadeLaser: 3
   alcance: 10
   intervalo: 2
@@ -1730,6 +1731,8 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   direcao: 3
   larguraDetecao: 1.5
   velocidadeLaser: 5
@@ -1991,6 +1994,10 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  explodirNoChao: 1
+  duracaoExplosao: 0.35
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   velocidadeLaser: 3
   alcance: 10
   intervalo: 2
@@ -2018,6 +2025,8 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   direcao: 3
   larguraDetecao: 1.5
   velocidadeLaser: 5
@@ -10715,6 +10724,10 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  explodirNoChao: 1
+  duracaoExplosao: 0.35
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   velocidadeLaser: 3
   alcance: 10
   intervalo: 2
@@ -10742,6 +10755,8 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   direcao: 3
   larguraDetecao: 1.5
   velocidadeLaser: 5
@@ -11055,7 +11070,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -6425970678796596133, guid: 66395c91da6e70e47acd6f1391b0c7f3, type: 3}
+  m_Sprite: {fileID: -6425970678796596133, guid: 215c83f8e12b4627b6db6c1420f4cbda, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -11223,6 +11238,10 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  explodirNoChao: 1
+  duracaoExplosao: 0.35
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   velocidadeLaser: 3
   alcance: 10
   intervalo: 2
@@ -11250,6 +11269,8 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   direcao: 3
   larguraDetecao: 1.5
   velocidadeLaser: 5
@@ -12222,6 +12243,10 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  explodirNoChao: 1
+  duracaoExplosao: 0.35
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   velocidadeLaser: 6
   alcance: 9
   intervalo: 1
@@ -12249,6 +12274,8 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   direcao: 3
   larguraDetecao: 1.5
   velocidadeLaser: 5

@@ -30,6 +30,7 @@ public class MenuPrincipal : MonoBehaviour
     public string teclaNaDica = "ENTER";
 
     string dicaTeclado;
+    MenuNiveis menuNiveis;   // menu de níveis (criado no Start)
 
     void Awake()
     {
@@ -62,6 +63,15 @@ public class MenuPrincipal : MonoBehaviour
         }
         if (textoDica != null) dicaTeclado = textoDica.text;
         AtualizarTeclas();
+
+        // Menu de níveis: aparece quando se carrega em START
+        menuNiveis = gameObject.AddComponent<MenuNiveis>();
+        menuNiveis.Construir(botaoStart, textoDica);
+        if (Niveis.AbrirMenuNiveis)   // veio de um nível (pausa / vitória): abre logo nos níveis
+        {
+            Niveis.AbrirMenuNiveis = false;
+            menuNiveis.Abrir(false);
+        }
     }
 
     // Troca a tecla da dica (e do rodapé, se existir) entre teclado e comando
@@ -78,6 +88,9 @@ public class MenuPrincipal : MonoBehaviour
 
     void Update()
     {
+        if (menuNiveis != null && menuNiveis.Aberto)
+            return;   // o menu de níveis trata da seleção
+
         // Se nada estiver selecionado (ex.: clicou-se no vazio), as setas voltam a funcionar a partir do START
         bool definicoesAbertas = painelDefinicoes != null && painelDefinicoes.gameObject.activeSelf;
         if (!definicoesAbertas && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null &&
@@ -87,6 +100,12 @@ public class MenuPrincipal : MonoBehaviour
 
     public void Comecar()
     {
+        if (menuNiveis != null)
+        {
+            menuNiveis.Abrir();
+            return;
+        }
+
         Sons.TocarUI(Sons.MENU_START, 5);
         Checkpoint.existeCheckpointAtivo = false;   // começa do início, não de um checkpoint antigo
         Time.timeScale = 1f;

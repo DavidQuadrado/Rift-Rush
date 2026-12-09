@@ -155,6 +155,7 @@ public class MenuPausa : MonoBehaviour
         Pausado = false;
         Time.timeScale = 1f;
         Checkpoint.existeCheckpointAtivo = false;
+        Niveis.AbrirMenuNiveis = true;   // no Menu Inicial abre logo o menu de níveis
         SceneManager.LoadScene(cenaMenuPrincipal);
     }
 

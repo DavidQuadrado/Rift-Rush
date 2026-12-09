@@ -920,8 +920,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 39, y: -78}
-  m_SizeDelta: {x: 72, y: 72}
+  m_AnchoredPosition: {x: 43, y: -82}
+  m_SizeDelta: {x: 64, y: 64}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &53092581926159483
 CanvasRenderer:
@@ -1207,8 +1207,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 480, y: -78}
-  m_SizeDelta: {x: 72, y: 72}
+  m_AnchoredPosition: {x: 484, y: -82}
+  m_SizeDelta: {x: 64, y: 64}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3646275263399611452
 CanvasRenderer:
@@ -4495,8 +4495,8 @@ MonoBehaviour:
   nomeSaltoDuplo: {fileID: 431028542823897945}
   iconeDash: {fileID: 5177511716659474438}
   nomeDash: {fileID: 2707601581638676070}
-  spriteSaltoDuplo: {fileID: 21300000, guid: 95d645600a99dc04b978d5b2aa6e73fd, type: 3}
-  spriteDash: {fileID: 21300000, guid: 87b0f8bade8536c4bab56b59925e4708, type: 3}
+  spriteSaltoDuplo: {fileID: 21300000, guid: e62485f99dbd48ee9376c13218d99719, type: 3}
+  spriteDash: {fileID: 21300000, guid: b63b082d798942378fdabd1f0b0d13d6, type: 3}
   spriteBloqueada: {fileID: 21300000, guid: f77c83a16c67ebc4d9ccd37463d16b1c, type: 3}
   tituloExplicacao: {fileID: 5425364234122393336}
   textoExplicacao: {fileID: 1771196903848824220}

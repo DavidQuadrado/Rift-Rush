@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -21,7 +22,7 @@ public class IncluirBotoesNaBuild : IPreprocessBuildWithReport, IPostprocessBuil
         if (criouPasta) AssetDatabase.CreateFolder("Assets", "Resources");
 
         SpritesDosCaminhos sprites = ScriptableObject.CreateInstance<SpritesDosCaminhos>();
-        foreach (string caminho in TeclasUI.TodosCaminhos())
+        foreach (string caminho in TeclasUI.TodosCaminhos().Concat(MenuNiveis.TodosCaminhos()).Concat(HUD.TodosCaminhos()).Concat(LaserFollow.TodosCaminhos()))
         {
             if (string.IsNullOrEmpty(caminho)) continue;
             Sprite s = TeclasUI.CarregarNoEditor(caminho);

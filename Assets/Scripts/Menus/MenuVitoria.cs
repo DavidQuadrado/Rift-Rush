@@ -12,7 +12,7 @@ public class MenuVitoria : MonoBehaviour
     public static bool Visivel { get; private set; }
 
     public GameObject raiz;
-    [Tooltip("Cena que o Continue abre. Vazio = volta ao Menu Inicial.")]
+    [Tooltip("Cena que o Continue abre. Vazio = próximo nível da lista (Niveis.CENAS) ou, no último, o menu de níveis.")]
     public string proximaCena = "";
     public string cenaMenuPrincipal = "MainMenu";
 
@@ -74,6 +74,7 @@ public class MenuVitoria : MonoBehaviour
 
         // classificação: 1 triângulo por acabar + até 2 pelas baterias apanhadas
         int estrelas = 1 + (total > 0 ? Mathf.FloorToInt(2f * apanhadas / total) : 2);
+        Niveis.RegistarVitoria(SceneManager.GetActiveScene().name, estrelas);   // desbloqueia o seguinte e guarda os triângulos
         if (triangulos != null)
             for (int i = 0; i < triangulos.Length; i++)
                 if (triangulos[i] != null) triangulos[i].sprite = i < estrelas ? trianguloCheio : trianguloVazio;
@@ -130,7 +131,14 @@ public class MenuVitoria : MonoBehaviour
 
     public void Continuar()
     {
-        Sair(string.IsNullOrEmpty(proximaCena) ? cenaMenuPrincipal : proximaCena);
+        // Vazio = próximo nível da lista (Niveis.CENAS); depois do último volta ao menu de níveis
+        string cena = !string.IsNullOrEmpty(proximaCena) ? proximaCena : Niveis.Seguinte(SceneManager.GetActiveScene().name);
+        if (string.IsNullOrEmpty(cena))
+        {
+            IrParaMenuPrincipal();
+            return;
+        }
+        Sair(cena);
     }
 
     public void Repetir()
@@ -140,6 +148,7 @@ public class MenuVitoria : MonoBehaviour
 
     public void IrParaMenuPrincipal()
     {
+        Niveis.AbrirMenuNiveis = true;   // no Menu Inicial abre logo o menu de níveis
         Sair(cenaMenuPrincipal);
     }
 

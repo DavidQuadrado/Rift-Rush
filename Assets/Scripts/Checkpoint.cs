@@ -57,6 +57,9 @@ public class Checkpoint : MonoBehaviour
     private bool jogadorPerto = false;
     private PlayerMovement jogador;
     private bool ativado = false;
+
+    // true depois de o jogador ativar este checkpoint (usado pelo Portao)
+    public bool Ativado => ativado;
     private Animator animator;
     private PlayableGraph grafo;
     private AnimationClipPlayable clipAtual;

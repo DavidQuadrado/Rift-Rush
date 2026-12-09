@@ -29,6 +29,13 @@ public class Laser : MonoBehaviour
     [Tooltip("Segundos que o sprite OnHit fica antes de o laser desaparecer")]
     public float duracaoOnHit = 0.2f;
 
+    [Header("Hitbox do laser")]
+    [Tooltip("Altura da hitbox, em relação à altura da imagem do laser (1 = imagem toda). " +
+             "O feixe ocupa só ~15-20% da imagem, por isso 0.2 fica justo ao desenho.")]
+    [Range(0.02f, 1f)] public float espessuraHitbox = 0.2f;
+    [Tooltip("Comprimento da hitbox, em relação ao comprimento da imagem do laser (1 = imagem toda)")]
+    [Range(0.05f, 1f)] public float comprimentoHitbox = 0.9f;
+
     [Header("Laser")]
     [Tooltip("Para onde a máquina está virada (o laser vai sempre em linha reta)")]
     public Direcao direcao = Direcao.Baixo;
@@ -298,6 +305,9 @@ public class TiroLaser : MonoBehaviour
     private bool emViagem = false;
     private bool acertou = false;
     private bool fisicaLigada = false;
+    // ponta da frente do laser no passo anterior (o chão é detetado pela linha que a ponta percorre)
+    private Vector2 pontaAnterior;
+    private bool temPontaAnterior = false;
 
     public void Iniciar(Laser dono, Vector2 dir)
     {
@@ -381,16 +391,52 @@ public class TiroLaser : MonoBehaviour
         }
         else if (other.CompareTag("Ground"))
         {
-            // Atravessa o chão onde a máquina está pousada
-            if (maquina.chaoIgnorado.Contains(other))
-                return;
+            // O chão é tratado no FixedUpdate, pela ponta da frente do laser (bate antes de o desenho atravessar)
+            return;
+        }
+    }
 
-            // Atravessa o chão onde o laser nasceu (ponto de disparo dentro do chão)
-            if (other.OverlapPoint(origem))
-                return;
+    // Em cada passo de física segue a linha que a PONTA da frente do laser percorreu:
+    // assim que a ponta entra num Ground, o laser pára aí e mostra o OnHit nesse ponto
+    void FixedUpdate()
+    {
+        if (acertou || maquina == null || !fisicaLigada) return;
 
+        Vector2 ponta = Ponta();
+        if (!temPontaAnterior)
+        {
+            pontaAnterior = transform.position;   // 1.º passo: do centro até à ponta
+            temPontaAnterior = true;
+        }
+
+        float maisPerto = float.MaxValue;
+        Vector2 ponto = ponta;
+        foreach (RaycastHit2D h in Physics2D.LinecastAll(pontaAnterior, ponta))
+        {
+            Collider2D c = h.collider;
+            if (c == null || c.isTrigger || !c.CompareTag("Ground")) continue;
+            if (c.transform.IsChildOf(maquina.transform)) continue;
+            if (maquina.chaoIgnorado.Contains(c)) continue;   // chão onde a máquina está pousada
+            if (c.OverlapPoint(origem)) continue;              // chão onde o laser nasceu
+            if (h.distance < maisPerto) { maisPerto = h.distance; ponto = h.point; }
+        }
+        pontaAnterior = ponta;
+
+        if (maisPerto < float.MaxValue)
+        {
+            rb.position = ponto;
+            transform.position = new Vector3(ponto.x, ponto.y, transform.position.z);
             Acertar();
         }
+    }
+
+    // Ponta da frente do desenho do laser, no mundo (segue o 'Comprimento Hitbox', o centrar e o ajuste do desenho)
+    Vector2 Ponta()
+    {
+        if (sr == null || sr.sprite == null) return transform.position;
+        Bounds b = sr.sprite.bounds;   // em coordenadas do objeto do desenho
+        Vector3 localDesenho = new Vector3(b.center.x + b.extents.x * maquina.comprimentoHitbox, b.center.y, 0f);
+        return sr.transform.TransformPoint(localDesenho);
     }
 
     // Estado 3: ON HIT
@@ -430,7 +476,8 @@ public class TiroLaser : MonoBehaviour
         // O collider acompanha o tamanho do novo sprite (só enquanto está ativo)
         if (col.enabled)
         {
-            col.size = novo.bounds.size;
+            // hitbox fina: só a parte do feixe (ver 'Espessura Hitbox' / 'Comprimento Hitbox')
+            col.size = new Vector2(novo.bounds.size.x * maquina.comprimentoHitbox, novo.bounds.size.y * maquina.espessuraHitbox);
             col.offset = centrar ? Vector2.zero : (Vector2)novo.bounds.center;
         }
     }

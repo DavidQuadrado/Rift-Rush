@@ -7,7 +7,9 @@ using UnityEngine;
 // 3) Ao carregar em E gasta baterias (por defeito 2). Se tiver que chegue, o portão ABRE:
 //    troca para a sprite aberta e deixa de ser sólido, por isso o jogador passa
 //    (num alçapão no chão, o jogador cai pelo buraco).
-// 4) Se não tiver baterias que cheguem, aparece uma mensagem a dizer quantas faltam.
+// 4) Só abre se o checkpoint anterior ao portão já estiver ativado.
+// 5) Se faltar alguma coisa, aparece uma mensagem a dizer o que falta
+//    (baterias e/ou "Need Activate CheckPoint!").
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(BoxCollider2D))]
 public class Portao : MonoBehaviour
@@ -25,6 +27,12 @@ public class Portao : MonoBehaviour
     public int custoBaterias = 2;
     [Tooltip("Distância à volta do portão a que o jogador já pode carregar em E")]
     public float alcance = 1f;
+
+    [Header("Checkpoint")]
+    [Tooltip("Ligado = o portão só abre depois de ativar o checkpoint anterior")]
+    public bool precisaCheckpoint = true;
+    [Tooltip("Checkpoint que tem de estar ativo. Vazio = usa o checkpoint mais próximo à esquerda do portão.")]
+    public Checkpoint checkpointAnterior;
 
     [Header("Aviso da tecla E")]
     [Tooltip("Arrasta para aqui a imagem TeclaE. O script cria o aviso automaticamente.")]
@@ -121,7 +129,31 @@ public class Portao : MonoBehaviour
             Debug.LogWarning("[Portao] Não encontrei nenhum objeto com a Tag 'Player'!", this);
         }
 
+        if (precisaCheckpoint && checkpointAnterior == null)
+            checkpointAnterior = ProcurarCheckpointAnterior();
+
         CriarAviso();
+    }
+
+    // O checkpoint mais próximo que está antes (à esquerda) do portão; se não houver, o mais próximo de todos
+    Checkpoint ProcurarCheckpointAnterior()
+    {
+        Checkpoint melhor = null, maisPerto = null;
+        float distMelhor = float.MaxValue, distPerto = float.MaxValue;
+        float x = transform.position.x;
+        foreach (Checkpoint c in FindObjectsByType<Checkpoint>(FindObjectsSortMode.None))
+        {
+            float d = Mathf.Abs(c.transform.position.x - x);
+            if (c.transform.position.x <= x && d < distMelhor) { melhor = c; distMelhor = d; }
+            float d2 = Vector2.Distance(c.transform.position, transform.position);
+            if (d2 < distPerto) { maisPerto = c; distPerto = d2; }
+        }
+        Checkpoint escolhido = melhor != null ? melhor : maisPerto;
+        if (escolhido == null)
+            Debug.LogWarning("[Portao] 'Precisa Checkpoint' está ligado mas não há nenhum checkpoint no nível: o portão abre só com baterias.", this);
+        else if (mostrarMensagens)
+            Debug.Log("[Portao] Checkpoint anterior: " + escolhido.name, this);
+        return escolhido;
     }
 
     void CriarAviso()
@@ -178,17 +210,28 @@ public class Portao : MonoBehaviour
             {
                 Abrir();
             }
-            else if (jogador.SpendBatteries(custoBaterias))
-            {
-                Sons.Tocar(Sons.GASTAR);
-                Abrir();
-                jogador.ShowMessage("Gate Opening! (-" + custoBaterias + " batteries)");
-            }
             else
             {
-                int faltam = custoBaterias - jogador.batteries;
-                Sons.Tocar(Sons.SEM_BATERIAS);
-                jogador.ShowMessage("Need " + custoBaterias + " batteries to open the gate! (Missing " + faltam + ")");
+                bool bateriasOk = jogador.batteries >= custoBaterias;
+                bool checkpointOk = !precisaCheckpoint || checkpointAnterior == null || checkpointAnterior.Ativado;
+
+                if (bateriasOk && checkpointOk && jogador.SpendBatteries(custoBaterias))
+                {
+                    Sons.Tocar(Sons.GASTAR);
+                    Abrir();
+                    jogador.ShowMessage("Gate Opening! (-" + custoBaterias + " batteries)");
+                }
+                else
+                {
+                    // diz o que falta: baterias e/ou o checkpoint (numa linha por baixo)
+                    string msg = "";
+                    if (!bateriasOk)
+                        msg = "Need " + custoBaterias + " batteries to open the gate! (Missing " + (custoBaterias - jogador.batteries) + ")";
+                    if (!checkpointOk)
+                        msg += (msg != "" ? "\n" : "") + "Need Activate CheckPoint!";
+                    Sons.Tocar(Sons.SEM_BATERIAS);
+                    jogador.ShowMessage(msg);
+                }
             }
         }
     }
