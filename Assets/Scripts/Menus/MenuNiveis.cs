@@ -12,9 +12,9 @@ using UnityEngine.UI;
 public class MenuNiveis : MonoBehaviour
 {
     // ===== CAMINHOS DAS SPRITES =====
-    public const string CAMINHO_CADEADO        = "Assets/UI/MenuNiveis_UI/icone_cadeado_96.png";
-    public const string CAMINHO_TRIANGULO_CHEIO = "Assets/UI/VitoriaMorte_UI/Vitoria/classificacao_triangulo_cheia_96.png";
-    public const string CAMINHO_TRIANGULO_VAZIO = "Assets/UI/VitoriaMorte_UI/Vitoria/classificacao_triangulo_vazia_96.png";
+    public const string CAMINHO_CADEADO        = "Assets/Sprites/UI/icone_cadeado_96.png";
+    public const string CAMINHO_TRIANGULO_CHEIO = "Assets/Sprites/UI/VitoriaMorte_UI/Vitoria/classificacao_triangulo_cheia_96.png";
+    public const string CAMINHO_TRIANGULO_VAZIO = "Assets/Sprites/UI/VitoriaMorte_UI/Vitoria/classificacao_triangulo_vazia_96.png";
 
     // Usado por Assets/Editor/IncluirBotoesNaBuild.cs para estas sprites irem para a build
     public static string[] TodosCaminhos()

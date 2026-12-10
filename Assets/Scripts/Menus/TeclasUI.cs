@@ -110,11 +110,32 @@ public static class TeclasUI
     public static Sprite CarregarNoEditor(string caminho)
     {
         int cardinal = caminho.IndexOf('#');
-        if (cardinal < 0)
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(caminho);
+        string ficheiro = cardinal < 0 ? caminho : caminho.Substring(0, cardinal);
+        string nome = cardinal < 0 ? null : caminho.Substring(cardinal + 1);
 
-        string ficheiro = caminho.Substring(0, cardinal);
-        string nome = caminho.Substring(cardinal + 1);
+        Sprite s = LerSprite(ficheiro, nome);
+        if (s != null) return s;
+
+        // Não está nesse caminho (ex.: a imagem mudou de pasta): procura-a pelo nome do ficheiro
+        string nomeFicheiro = System.IO.Path.GetFileName(ficheiro);
+        foreach (string guid in UnityEditor.AssetDatabase.FindAssets(System.IO.Path.GetFileNameWithoutExtension(ficheiro)))
+        {
+            string outro = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+            if (System.IO.Path.GetFileName(outro) != nomeFicheiro) continue;
+            s = LerSprite(outro, nome);
+            if (s != null)
+            {
+                Debug.LogWarning("[TeclasUI] A imagem '" + nomeFicheiro + "' já não está em '" + ficheiro + "', mas encontrei-a em '" + outro + "'. Atualiza o caminho no script.");
+                return s;
+            }
+        }
+        return null;
+    }
+
+    static Sprite LerSprite(string ficheiro, string nome)
+    {
+        if (nome == null)
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(ficheiro);
         foreach (Object o in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(ficheiro))
             if (o is Sprite sp && sp.name == nome)
                 return sp;
