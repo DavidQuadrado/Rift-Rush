@@ -1,17 +1,16 @@
+// =====================================================================
+//  SCRIPT BotaoMenu
+// =====================================================================
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Põe-se num Button dos menus.
-// - Passar o rato por cima seleciona o botão (fica igual a escolher com as setas do teclado).
-// - O texto fica branco quando está selecionado e azul-acinzentado quando não está.
-// - Mostra a seta (opcional) só no botão selecionado.
 [RequireComponent(typeof(Button))]
 public class BotaoMenu : MonoBehaviour, IPointerEnterHandler, ISelectHandler
 {
-    // último frame em que havia um botão selecionado (para o som de mudar de opção
-    // só tocar quando se passa de um botão para outro, e não quando o menu abre)
+    // =========================== Variáveis ===========================
     static int ultimoFrameSelecionado = -10;
 
     public TMP_Text texto;
@@ -20,11 +19,15 @@ public class BotaoMenu : MonoBehaviour, IPointerEnterHandler, ISelectHandler
     public Color corNormal = new Color32(154, 163, 199, 255);     // #9AA3C7
     public Color corSelecionado = Color.white;
 
+    // Componente Button deste objeto
     Button botao;
+
+    // =========================== Eventos ===========================
 
     void Awake()
     {
         botao = GetComponent<Button>();
+        // Som de escolher sempre que o botão é carregado (prioridade 1)
         botao.onClick.AddListener(() => Sons.TocarUI(Sons.MENU_SELECIONAR, 1));
     }
 
@@ -48,7 +51,7 @@ public class BotaoMenu : MonoBehaviour, IPointerEnterHandler, ISelectHandler
         if (seta != null && seta.activeSelf != selecionado) seta.SetActive(selecionado);
     }
 
-    void OnDisable()
+    void OnDisable() // fecha menu
     {
         if (seta != null) seta.SetActive(false);
     }

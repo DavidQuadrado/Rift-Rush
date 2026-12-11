@@ -1,14 +1,19 @@
+// =====================================================================
+//  SCRIPT MenuNiveis
+//  Menu de seleção de níveis (aparece no Menu Inicial quando se carrega em START).
+//  É criado sozinho pelo MenuPrincipal: copia o botão START para fazer um botão por nível.
+//   - Nível bloqueado (o anterior ainda não foi superado): cinzento, com cadeado, não dá para escolher.
+//   - Nível superado: mostra os 3 triângulos (amarelos = conseguidos), como no ecrã de vitória.
+//   - BACK ou Esc / Button East volta ao ecrã do START.
+//  Os níveis e o progresso vêm do script Niveis.
+// =====================================================================
+
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Menu de seleção de níveis (aparece no Menu Inicial quando se carrega em START).
-// É criado sozinho pelo MenuPrincipal: copia o botão START para fazer um botão por nível.
-//  - Nível bloqueado (o anterior ainda não foi superado): cinzento, com cadeado, não dá para escolher.
-//  - Nível superado: mostra os 3 triângulos (amarelos = conseguidos), como no ecrã de vitória.
-//  - BACK ou Esc / Button East volta ao ecrã do START.
 public class MenuNiveis : MonoBehaviour
 {
     // ===== CAMINHOS DAS SPRITES =====
@@ -23,6 +28,7 @@ public class MenuNiveis : MonoBehaviour
     }
 
     // ===== ASPETO =====
+    // (posições Y a contar do topo do "Conteudo"; negativo = para baixo)
     const float Y_TITULO = -420f;
     const float Y_PRIMEIRO = -470f;
     const float ALTURA_BOTAO = 70f;
@@ -34,6 +40,9 @@ public class MenuNiveis : MonoBehaviour
     static readonly Color COR_BLOQUEADO_FUNDO = new Color(0.45f, 0.45f, 0.5f, 0.6f);
     static readonly Color COR_BLOQUEADO_TEXTO = new Color32(95, 100, 125, 255);
 
+    // =========================== Variáveis ===========================
+
+    // true enquanto o menu de níveis está aberto (o MenuPrincipal lê isto)
     public bool Aberto { get; private set; }
 
     Button botaoStart;
@@ -43,6 +52,8 @@ public class MenuNiveis : MonoBehaviour
     readonly List<Button> botoesNiveis = new List<Button>();
     readonly List<GameObject> escondidosAoAbrir = new List<GameObject>();
 
+    // =========================== Funções ===========================
+
     // Chamado pelo MenuPrincipal logo a seguir a criar este componente
     public void Construir(Button start, TMP_Text dica)
     {
@@ -50,6 +61,7 @@ public class MenuNiveis : MonoBehaviour
         textoDica = dica;
         if (botaoStart == null) return;
 
+        // Ao abrir este menu, o START e a dica ficam escondidos
         escondidosAoAbrir.Add(botaoStart.gameObject);
         if (textoDica != null) escondidosAoAbrir.Add(textoDica.gameObject);
 
@@ -75,6 +87,7 @@ public class MenuNiveis : MonoBehaviour
             titulo.text = "SELECT LEVEL";
         }
 
+        // Carrega as imagens uma vez e cria um botão por nível
         Sprite cadeado = CarregarSprite(CAMINHO_CADEADO);
         Sprite trianguloCheio = CarregarSprite(CAMINHO_TRIANGULO_CHEIO);
         Sprite trianguloVazio = CarregarSprite(CAMINHO_TRIANGULO_VAZIO);
@@ -83,7 +96,7 @@ public class MenuNiveis : MonoBehaviour
             botoesNiveis.Add(CriarBotaoNivel(i, cadeado, trianguloCheio, trianguloVazio));
 
         // BACK
-        float yBack = Y_PRIMEIRO - Niveis.Total * (ALTURA_BOTAO + ESPACO) - 15f;
+        float yBack = Y_PRIMEIRO - Niveis.Total * (ALTURA_BOTAO + ESPACO) - 15f;   // BACK logo por baixo do último nível
         botaoBack = CriarBotao("Botao Back Niveis", "BACK", yBack, new Vector2(420f, 64f), 30f);
         botaoBack.onClick.AddListener(Fechar);
 
@@ -91,6 +104,7 @@ public class MenuNiveis : MonoBehaviour
         raiz.gameObject.SetActive(false);
     }
 
+    // Cria o botão de um nível: bloqueado (cadeado) ou desbloqueado, e com os triângulos se já foi superado
     Button CriarBotaoNivel(int indice, Sprite cadeado, Sprite cheio, Sprite vazio)
     {
         float y = Y_PRIMEIRO - indice * (ALTURA_BOTAO + ESPACO);
@@ -102,6 +116,7 @@ public class MenuNiveis : MonoBehaviour
 
         if (desbloqueado)
         {
+            // guarda o índice para usar quando o botão for clicado
             int n = indice;
             b.onClick.AddListener(() => Jogar(n));
         }
@@ -122,7 +137,7 @@ public class MenuNiveis : MonoBehaviour
                 RectTransform rt = img.rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
                 rt.pivot = new Vector2(0f, 0.5f);
-                rt.anchoredPosition = new Vector2(28f, 0f);
+                rt.anchoredPosition = new Vector2(28f, 0f);   // cadeado encostado à esquerda do botão
             }
         }
 
@@ -136,7 +151,7 @@ public class MenuNiveis : MonoBehaviour
                 RectTransform rt = img.rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
                 rt.pivot = new Vector2(1f, 0.5f);
-                rt.anchoredPosition = new Vector2(-24f - (2 - k) * (TAMANHO_TRIANGULO + 6f), 0f);
+                rt.anchoredPosition = new Vector2(-24f - (2 - k) * (TAMANHO_TRIANGULO + 6f), 0f);   // triângulos alinhados à direita, lado a lado
             }
         }
 
@@ -161,6 +176,7 @@ public class MenuNiveis : MonoBehaviour
         return b;
     }
 
+    // Prende ao topo-centro, na altura y, com este tamanho
     static void Posicionar(RectTransform rt, float y, Vector2 tamanho)
     {
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
@@ -169,6 +185,7 @@ public class MenuNiveis : MonoBehaviour
         rt.sizeDelta = tamanho;
     }
 
+    // Cria uma imagem pequena (cadeado/triângulo) dentro de um botão
     static Image CriarImagem(Transform pai, string nome, Sprite sprite, float tamanho)
     {
         GameObject go = new GameObject(nome, typeof(RectTransform));
@@ -189,6 +206,7 @@ public class MenuNiveis : MonoBehaviour
             if (b.interactable) ordem.Add(b);
         ordem.Add(botaoBack);
 
+        // Navegação explícita: cada botão sabe qual é o de cima e o de baixo (os bloqueados são saltados)
         for (int i = 0; i < ordem.Count; i++)
         {
             Navigation nav = new Navigation { mode = Navigation.Mode.Explicit };
@@ -198,6 +216,7 @@ public class MenuNiveis : MonoBehaviour
         }
     }
 
+    // Abre o menu de níveis (esconde o START e a dica)
     public void Abrir(bool comSom = true)
     {
         if (raiz == null || Aberto) return;
@@ -208,6 +227,7 @@ public class MenuNiveis : MonoBehaviour
         Selecionar(PrimeiroASelecionar());
     }
 
+    // BACK / Esc: fecha e volta ao START
     public void Fechar()
     {
         if (!Aberto) return;
@@ -226,11 +246,14 @@ public class MenuNiveis : MonoBehaviour
         return botaoBack;
     }
 
+    // Clique num nível desbloqueado: abre-o
     void Jogar(int indice)
     {
         Sons.TocarUI(Sons.MENU_START, 5);
         Niveis.Abrir(indice);
     }
+
+    // =========================== Eventos ===========================
 
     void Update()
     {
@@ -238,7 +261,7 @@ public class MenuNiveis : MonoBehaviour
 
         // Esc / Button East volta atrás (se o painel das definições não estiver aberto)
         Definicoes definicoes = FindDefinicoesAbertas();
-        if (definicoes == null && Definicoes.FrameFechado != Time.frameCount && Controls.WasPressed(Controls.CANCEL))
+        if (definicoes == null && Definicoes.FrameFechado != Time.frameCount && Controls.WasPressed(Controls.CANCEL))   // (o Esc que fechou as definições neste frame não fecha também este menu)
         {
             Fechar();
             return;
@@ -250,12 +273,14 @@ public class MenuNiveis : MonoBehaviour
             Selecionar(PrimeiroASelecionar());
     }
 
+    // Devolve o painel de definições se estiver aberto, senão null
     static Definicoes FindDefinicoesAbertas()
     {
         Definicoes d = FindFirstObjectByType<Definicoes>();   // só encontra objetos ativos
         return d != null && d.gameObject.activeInHierarchy ? d : null;
     }
 
+    // Seleciona um botão (para as setas/comando funcionarem a partir dele)
     static void Selecionar(Selectable s)
     {
         if (s != null && EventSystem.current != null)

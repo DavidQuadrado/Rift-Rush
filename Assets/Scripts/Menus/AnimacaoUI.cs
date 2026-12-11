@@ -1,12 +1,14 @@
+// =====================================================================
+//  SCRIPT AnimacaoUI
+// =====================================================================
+
 using UnityEngine;
 using UnityEngine.UI;
 
-// Anima uma Image da UI a trocar de sprite (ex.: o personagem no Menu Inicial).
-// De 'Intervalo Truque' em 'Intervalo Truque' segundos toca os 'Frames Truque' uma vez (ex.: o kickflip) e volta ao normal.
-// Usa o tempo real, por isso funciona mesmo com o jogo em pausa.
 [RequireComponent(typeof(Image))]
 public class AnimacaoUI : MonoBehaviour
 {
+
     public Sprite[] frames;
     public float fps = 6f;
 
@@ -16,11 +18,15 @@ public class AnimacaoUI : MonoBehaviour
     [Tooltip("Segundos entre cada truque (0 = nunca)")]
     public float intervaloTruque = 5f;
 
+    // =========================== Variáveis ===========================
+
     Image imagem;
     float tempo;
     float proximoTruque;
     bool aFazerTruque;
     float tempoTruque;
+
+    // =========================== Eventos ===========================
 
     void Awake()
     {
@@ -57,6 +63,7 @@ public class AnimacaoUI : MonoBehaviour
                 return;
             }
         }
+
 
         if (frames == null || frames.Length == 0) return;
         tempo += dt;

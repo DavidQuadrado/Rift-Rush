@@ -1,3 +1,12 @@
+// =====================================================================
+//  SCRIPT MenuPausa
+//  Menu de Pausa: Resume, Settings, Main Menu.
+//  Esc (ou P / Start) abre e fecha. Enquanto está aberto o jogo fica parado (timeScale = 0).
+//  À direita mostra cartões com: baterias e tempo, habilidades desbloqueadas (com as teclas),
+//  a lista de teclas (CONTROLS, criada por código) e a explicação da opção selecionada.
+//  As teclas trocam sozinhas para os botões do comando quando se joga com comando.
+// =====================================================================
+
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -7,11 +16,14 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Menu de Pausa: Resume, Settings, Main Menu.
-// Esc (ou P) abre e fecha. Enquanto está aberto o jogo fica parado (timeScale = 0).
 public class MenuPausa : MonoBehaviour
 {
+    // =========================== Variáveis ===========================
+
+    // true enquanto o jogo está em pausa (outros scripts leem isto, ex.: Sons)
     public static bool Pausado { get; private set; }
+
+    // =========================== Controlar Variáveis dentro do Engine ===========================
 
     [Tooltip("Tudo o que aparece quando o jogo está em pausa")]
     public GameObject raiz;
@@ -47,7 +59,7 @@ public class MenuPausa : MonoBehaviour
     public float tamanhoTextoTeclas = 26f;
 
     // Ações mostradas no cartão (título, ação do Input System)
-    static readonly string[,] LISTA_TECLAS =
+    static readonly string[,] LISTA_TECLAS =   // [linha, 0] = nome mostrado, [linha, 1] = ação
     {
         { "MOVE",     Controls.MOVE },
         { "JUMP",     Controls.JUMP },
@@ -55,15 +67,20 @@ public class MenuPausa : MonoBehaviour
         { "PAUSE",    Controls.PAUSE },
     };
 
+    // =========================== Variáveis ===========================
+
     PlayerMovement jogador;
     TMP_Text teclasSaltoDuplo;   // criado no Start, por baixo do nome "Double Jump"
     TMP_Text teclasDash;         // criado no Start, por baixo do nome "Dash"
 
     // Linhas do cartão CONTROLS (para trocar entre teclado e comando)
     readonly List<TMP_Text> linhasTeclas = new List<TMP_Text>();
-    readonly List<int> indicesTeclas = new List<int>();
-    string corRotuloTeclas = "9AA3C7";
+    readonly List<int> indicesTeclas = new List<int>();   // linha da LISTA_TECLAS de cada texto
+    string corRotuloTeclas = "9AA3C7";   // cor do nome da ação (igual à do título)
 
+    // =========================== Eventos ===========================
+
+    // Inscreve-se nos avisos de troca de dispositivo/sprites para atualizar as teclas
     void OnEnable()  { DispositivoAtual.AoMudar += AtualizarTeclas; TeclasUI.AoMudarSprites += AtualizarTeclas; }
     void OnDisable() { DispositivoAtual.AoMudar -= AtualizarTeclas; TeclasUI.AoMudarSprites -= AtualizarTeclas; }
 
@@ -75,6 +92,7 @@ public class MenuPausa : MonoBehaviour
         if (botaoMainMenu != null) botaoMainMenu.onClick.AddListener(IrParaMenuPrincipal);
     }
 
+    // Começa tudo escondido e cria o cartão CONTROLS e as teclas por baixo das habilidades
     void Start()
     {
         jogador = FindFirstObjectByType<PlayerMovement>();
@@ -86,6 +104,7 @@ public class MenuPausa : MonoBehaviour
         AtualizarTeclas();
     }
 
+    // Ao sair da cena a meio da pausa, tira a pausa (senão o jogo ficava parado)
     void OnDestroy()
     {
         if (Pausado) Time.timeScale = 1f;
@@ -94,6 +113,8 @@ public class MenuPausa : MonoBehaviour
 
     void Update()
     {
+        // Tecla de pausa: abre/fecha (não conta se as definições ou a vitória estiverem abertas,
+        // nem no frame em que o Esc fechou as definições)
         bool definicoesAbertas = painelDefinicoes != null && painelDefinicoes.gameObject.activeSelf;
         if (Controls.WasPressed(acaoPausa) && !definicoesAbertas && !MenuVitoria.Visivel
             && Definicoes.FrameFechado != Time.frameCount)
@@ -111,12 +132,15 @@ public class MenuPausa : MonoBehaviour
         }
     }
 
+    // =========================== Funções ===========================
+
+    // Abre a pausa
     public void Pausar()
     {
         if (Pausado) return;
         Pausado = true;
         Sons.TocarUI(Sons.PAUSA_ABRIR, 5);
-        Time.timeScale = 0f;
+        Time.timeScale = 0f;   // pára o jogo
         ModuloInputUI.Garantir();   // menus a funcionar com o comando
         if (raiz != null) raiz.SetActive(true);
         AtualizarTeclas();
@@ -125,6 +149,7 @@ public class MenuPausa : MonoBehaviour
         Selecionar(botaoResume);
     }
 
+    // Resume: fecha a pausa e volta ao jogo
     public void Retomar()
     {
         if (!Pausado) return;
@@ -133,23 +158,26 @@ public class MenuPausa : MonoBehaviour
         Time.timeScale = 1f;
         if (painelDefinicoes != null) painelDefinicoes.gameObject.SetActive(false);
         if (raiz != null) raiz.SetActive(false);
-        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);   // nenhum botão fica selecionado
         // reativa o jogador só no frame seguinte, para o Enter usado no menu não fazer um dash
         if (jogador != null) StartCoroutine(ReativarJogador());
     }
 
+    // Coroutine: espera 1 frame e volta a ligar o jogador
     IEnumerator ReativarJogador()
     {
         yield return null;
         if (jogador != null && !Pausado) jogador.enabled = true;
     }
 
+    // Settings: abre o painel; quando fechar, volta a selecionar o Settings
     public void AbrirDefinicoes()
     {
         if (painelDefinicoes == null) return;
         painelDefinicoes.Abrir(() => Selecionar(botaoSettings));
     }
 
+    // Main Menu: tira a pausa e vai para o Menu Inicial (já no menu de níveis)
     public void IrParaMenuPrincipal()
     {
         Pausado = false;
@@ -159,6 +187,7 @@ public class MenuPausa : MonoBehaviour
         SceneManager.LoadScene(cenaMenuPrincipal);
     }
 
+    // Atualiza os cartões da direita (chamado em cada frame com a pausa aberta)
     void AtualizarInfo()
     {
         if (textoBaterias != null)
@@ -166,6 +195,7 @@ public class MenuPausa : MonoBehaviour
         if (textoTempo != null)
             textoTempo.text = EstatisticasNivel.TempoFormatado();
 
+        // Habilidades: ícone e nome se já foi apanhada; cadeado e "???" se ainda não
         bool salto = jogador != null && jogador.canDoubleJump;
         bool dash = jogador != null && jogador.canDash;
         if (iconeSaltoDuplo != null) iconeSaltoDuplo.sprite = salto ? spriteSaltoDuplo : spriteBloqueada;
@@ -178,7 +208,7 @@ public class MenuPausa : MonoBehaviour
 
         // explicação da opção selecionada
         GameObject sel = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-        string titulo = "RESUME", texto = "Go back to the game.";
+        string titulo = "RESUME", texto = "Go back to the game.";   // texto por defeito (Resume)
         if (botaoSettings != null && sel == botaoSettings.gameObject)
         {
             titulo = "SETTINGS";
@@ -202,13 +232,15 @@ public class MenuPausa : MonoBehaviour
         if (!mostrarControlos || iconeDash == null || nomeDash == null)
             return;
 
+        // O cartão das habilidades é o pai do ícone do Dash
         RectTransform habilidades = iconeDash.transform.parent as RectTransform;
         if (habilidades == null)
             return;
 
+        // Copia o cartão e põe-no logo por baixo
         RectTransform cartao = Instantiate(habilidades, habilidades.parent);
         cartao.name = "Cartao Controlos";
-        cartao.SetSiblingIndex(habilidades.GetSiblingIndex() + 1);
+        cartao.SetSiblingIndex(habilidades.GetSiblingIndex() + 1);   // ordem na Hierarchy: logo a seguir às habilidades
         cartao.anchoredPosition = habilidades.anchoredPosition - new Vector2(0f, habilidades.sizeDelta.y + espacoCartoes);
 
         // Fica só o título; o resto (ícones e nomes das habilidades) sai
@@ -228,6 +260,7 @@ public class MenuPausa : MonoBehaviour
         corRotuloTeclas = corRotulo;
 
         // 2 colunas (as mesmas das habilidades)
+        // Posições das linhas de teclas (em píxeis do Canvas)
         int linhasPorColuna = Mathf.CeilToInt(LISTA_TECLAS.GetLength(0) / 2f);
         const float yPrimeiraLinha = -78f;
         const float alturaLinha = 38f;
@@ -237,9 +270,11 @@ public class MenuPausa : MonoBehaviour
         int total = LISTA_TECLAS.GetLength(0);
         for (int i = 0; i < total; i++)
         {
+            // ex.: 4 ações em 2 colunas -> 0,1 na 1.ª coluna e 2,3 na 2.ª
             int coluna = i / linhasPorColuna;
             int linha = i % linhasPorColuna;
 
+            // Cada linha é uma cópia do texto "Dash" (mesma fonte e estilo)
             TMP_Text t = Instantiate(nomeDash, cartao);
             t.name = "Teclas " + LISTA_TECLAS[i, 0];
             t.rectTransform.anchoredPosition = new Vector2(coluna == 0 ? 39f : xColuna2, yPrimeiraLinha - linha * alturaLinha);
@@ -253,6 +288,7 @@ public class MenuPausa : MonoBehaviour
             indicesTeclas.Add(i);
         }
 
+        // Altura do cartão conforme o número de linhas
         float altura = -yPrimeiraLinha + linhasPorColuna * alturaLinha + 20f;
         cartao.sizeDelta = new Vector2(cartao.sizeDelta.x, altura);
 
@@ -274,6 +310,7 @@ public class MenuPausa : MonoBehaviour
         if (!mostrarControlos || nomeHabilidade == null)
             return null;
 
+        // Cópia do nome da habilidade, um pouco mais abaixo e mais pequena
         TMP_Text t = Instantiate(nomeHabilidade, nomeHabilidade.transform.parent);
         t.name = nomeObjeto;
         RectTransform rt = t.rectTransform;
@@ -295,6 +332,7 @@ public class MenuPausa : MonoBehaviour
     // conforme o jogador esteja a usar o teclado ou o comando.
     void AtualizarTeclas()
     {
+        // Linhas do cartão CONTROLS
         for (int k = 0; k < linhasTeclas.Count; k++)
         {
             if (linhasTeclas[k] == null) continue;
@@ -312,11 +350,12 @@ public class MenuPausa : MonoBehaviour
     // Botões do comando de uma ação, ex.: "A" (Xbox), "CROSS" (PlayStation)
     static string BotoesDoComando(InputAction acao)
     {
+        // Percorre os botões ligados à ação e fica só com os do comando (sem repetidos)
         List<string> botoes = new List<string>();
         for (int i = 0; i < acao.bindings.Count; i++)
         {
             InputBinding b = acao.bindings[i];
-            if (b.isComposite) continue;
+            if (b.isComposite) continue;   // o "grupo" (ex.: WASD) não é uma tecla, só as partes
             if (b.isPartOfComposite && (b.name == "up" || b.name == "down")) continue;
             string caminho = b.effectivePath;
             if (string.IsNullOrEmpty(caminho) || !caminho.StartsWith("<Gamepad>/")) continue;
@@ -325,7 +364,7 @@ public class MenuPausa : MonoBehaviour
             if (!botoes.Contains(nome))
                 botoes.Add(nome);
         }
-        return botoes.Count > 0 ? string.Join(" / ", botoes) : "-";
+        return botoes.Count > 0 ? string.Join(" / ", botoes) : "-";   // junta com " / " (ex.: "A / B")
     }
 
     // Todas as teclas de uma ação, ex.: "Enter / L-Ctrl / K" (ou os botões do comando, se estiver a ser usado)
@@ -337,6 +376,7 @@ public class MenuPausa : MonoBehaviour
         if (DispositivoAtual.UsaComando)
             return BotoesDoComando(acao);
 
+        // Teclado: percorre as teclas ligadas à ação (sem repetidos)
         List<string> teclas = new List<string>();
         for (int i = 0; i < acao.bindings.Count; i++)
         {
@@ -350,7 +390,7 @@ public class MenuPausa : MonoBehaviour
                 continue;
 
             string nome = EncurtarTecla(InputControlPath.ToHumanReadableString(
-                b.effectivePath, InputControlPath.HumanReadableStringOptions.OmitDevice));
+                b.effectivePath, InputControlPath.HumanReadableStringOptions.OmitDevice));   // ex.: "<Keyboard>/leftCtrl" -> "Left Control"
             if (!teclas.Contains(nome))
                 teclas.Add(nome);
         }
@@ -358,6 +398,7 @@ public class MenuPausa : MonoBehaviour
         return teclas.Count > 0 ? string.Join(" / ", teclas) : acao.GetBindingDisplayString();
     }
 
+    // Nomes mais curtos para caberem no cartão (ex.: "Left Control" -> "L-Ctrl")
     static string EncurtarTecla(string nome)
     {
         switch (nome)
@@ -375,6 +416,7 @@ public class MenuPausa : MonoBehaviour
         }
     }
 
+    // Seleciona um botão (para as setas/comando funcionarem a partir dele)
     static void Selecionar(Selectable s)
     {
         if (s != null && EventSystem.current != null)

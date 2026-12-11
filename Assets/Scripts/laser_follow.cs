@@ -35,6 +35,10 @@ public class LaserFollow : MonoBehaviour
     [Tooltip("Segundos que a explosão fica no ecrã")]
     public float duracaoExplosao = 0.35f;
 
+    [Header("Explosão no jogador")]
+    [Tooltip("Onde aparece a explosão quando o laser acerta no jogador.\n0 = na borda do corpo do jogador (onde o laser tocou)\n1 = no centro do jogador")]
+    [Range(0f, 1f)] public float entradaNoJogador = 0.3f;
+
     [Header("Hitbox do laser")]
     [Tooltip("Altura da hitbox, em relação à altura da imagem do laser (1 = imagem toda). " +
              "O feixe ocupa só ~15-20% da imagem, por isso 0.2 fica justo ao desenho.")]
@@ -270,12 +274,23 @@ public class TiroLaserFollow : MonoBehaviour
             if (jogador != null)
                 jogador.TakeDamage();
 
+            PosicionarNoJogador(other);   // explosão em cima do jogador
             Acertar();
         }
         else if (other.CompareTag("Ground"))
         {
             return;
         }
+    }
+
+    void PosicionarNoJogador(Collider2D corpo) // coloca o laser no local de colisao com o jogador
+    {
+        Vector2 centro = corpo.bounds.center;
+        Vector2 borda = corpo.ClosestPoint(transform.position);  // ponto mais perto do laser
+        Vector2 ponto = Vector2.Lerp(borda, centro, maquina.entradaNoJogador);
+        rb.interpolation = RigidbodyInterpolation2D.None;
+        rb.position = ponto;
+        transform.position = new Vector3(ponto.x, ponto.y, transform.position.z);
     }
 
     // Estado 3: Quando Acerta

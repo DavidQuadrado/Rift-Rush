@@ -521,7 +521,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -801,7 +801,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Trator
   velocidade: 2
   comecaParaDireita: 1
-  inverterSprite: 0
   gravidade: 20
   alcanceChao: 0.3
   distanciaObstaculo: 0.1
@@ -919,7 +918,7 @@ Transform:
   m_GameObject: {fileID: 841749019}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.62, y: -3.07, z: 0}
+  m_LocalPosition: {x: 7.62, y: -1.08, z: 0}
   m_LocalScale: {x: 4, y: 4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1053,11 +1052,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 466f2f489950b8442b86a9d9e1b785e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Portal
-  portalPorConstruir: {fileID: 4564762934504304518, guid: dbdbf70c20ab284448d9f57aff2f0140, type: 3}
-  portalConstruido: {fileID: -2634707015245308884, guid: 7010b98baaaf6c84b8aeb13a3b50eae4, type: 3}
   triggerConstruir: Fix
-  animacaoPorConstruir: {fileID: 0}
-  animacaoConstruido: {fileID: 0}
   velocidadeAnimacao: 1
   spriteTecla: {fileID: -7997924935838440645, guid: f101fe24067ff4a4880d8546caa2ef6c, type: 3}
   spriteComando: {fileID: 21300000, guid: 996719ae0abf42349b4c3ae1715b0957, type: 3}
@@ -1157,6 +1152,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3418823094126554002, guid: d7d8f1bcd28c4b5999c24a7780236740, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3418823094126554002, guid: d7d8f1bcd28c4b5999c24a7780236740, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
@@ -1167,10 +1166,6 @@ PrefabInstance:
     - target: {fileID: 3418823094126554002, guid: d7d8f1bcd28c4b5999c24a7780236740, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3418823094126554002, guid: d7d8f1bcd28c4b5999c24a7780236740, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3418823094126554002, guid: d7d8f1bcd28c4b5999c24a7780236740, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1257,7 +1252,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1492,11 +1487,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f40d35d64838b8b4e887f4f727dc87e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Checkpoint
-  checkpointQuebrado: {fileID: 3647002577203477108, guid: 5c6431d7876017947b2987411cc45b8b, type: 3}
-  checkpointIntacto: {fileID: -2469952834459322934, guid: 96fbc7b86a245564f92089a30246af8a, type: 3}
   triggerAtivar: Fix
-  animacaoQuebrado: {fileID: 0}
-  animacaoIntacto: {fileID: 0}
   velocidadeAnimacao: 1
   acaoAtivar: Player/Interact
   custoBaterias: 2
@@ -1504,10 +1495,8 @@ MonoBehaviour:
   spriteComando: {fileID: 21300000, guid: 996719ae0abf42349b4c3ae1715b0957, type: 3}
   tamanhoTecla: 4
   ordemTecla: -1
-  avisoTecla: {fileID: 0}
   alturaAviso: 0.8
   pontoRespawn: {fileID: 0}
-  mostrarMensagens: 1
 --- !u!95 &1003379564
 Animator:
   serializedVersion: 7
@@ -1562,11 +1551,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c7295f817f9bbf843bada38f6791cdd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Portao
-  spriteFechado: {fileID: 0}
-  spriteAberto: {fileID: 0}
   acaoAbrir: Player/Interact
   custoBaterias: 2
   alcance: 1
+  precisaCheckpoint: 1
+  checkpointAnterior: {fileID: 0}
   spriteTecla: {fileID: -7997924935838440645, guid: f101fe24067ff4a4880d8546caa2ef6c, type: 3}
   spriteComando: {fileID: 21300000, guid: 996719ae0abf42349b4c3ae1715b0957, type: 3}
   tamanhoTecla: 4
@@ -1581,7 +1570,6 @@ MonoBehaviour:
   triggerAbrir: Abrir
   somAbrir: {fileID: 0}
   volume: 1
-  mostrarMensagens: 0
 --- !u!61 &1157843283
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -2126,7 +2114,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2277,7 +2265,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2578,6 +2566,9 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  entradaNoJogador: 0.3
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   direcao: 3
   larguraDetecao: 1.5
   velocidadeLaser: 3
@@ -2616,6 +2607,11 @@ MonoBehaviour:
   tamanhoOnHit: 0.3
   duracaoShot: 0.1
   duracaoOnHit: 0.2
+  explodirNoChao: 1
+  duracaoExplosao: 0.35
+  entradaNoJogador: 0.3
+  espessuraHitbox: 0.2
+  comprimentoHitbox: 0.9
   velocidadeLaser: 3
   alcance: 10
   intervalo: 2
@@ -2889,7 +2885,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.0028047264, y: 0.18323064}
+  m_Offset: {x: -0.0028047264, y: 0.1408383}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -2899,7 +2895,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.25707722, y: 0.36646128}
+  m_Size: {x: 0.25707722, y: 0.2816766}
   m_EdgeRadius: 0
 --- !u!212 &2113295044
 SpriteRenderer:
@@ -2987,10 +2983,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74f19d32df5dd4d4cba813094da43c0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  sprite: {fileID: 0}
-  animations: {fileID: 0}
   spriteFacesLeft: 0
-  size: 0
   speedParam: Speed
   hurtTrigger: Hurt
   hurtTrigger2: Hurt2
@@ -3001,7 +2994,6 @@ MonoBehaviour:
   dashTrigger: Dash
   dashState: Dash
   groundedParam: Grounded
-  debugAnimations: 0
   moveActionRef: {fileID: 0}
   jumpActionRef: {fileID: 0}
   dashActionRef: {fileID: 0}
@@ -3017,19 +3009,13 @@ MonoBehaviour:
   dashDuration: 0.2
   dashCooldown: 5
   invincibleWhileDashing: 1
+  invincibilityAfterHit: 0.5
   noWallFriction: 1
   respawnDelay: 1
   deathAnimationSpeed: 0.8
   maxHealth: 3
   health: 3
   batteries: 0
-  debugKeys: 1
-  debugDamageKey: 22
-  debugDieKey: 25
-  plusGivesBattery: 1
-  showSimpleText: 0
-  textSize: 32
-  textColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!95 &2113295047
 Animator:
   serializedVersion: 7

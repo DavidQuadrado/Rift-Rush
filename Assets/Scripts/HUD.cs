@@ -20,7 +20,7 @@ public class HUD : MonoBehaviour
     public const string ICONE_DASH_LIGADO     = "Assets/Sprites/icone_dash_ligado_16x16.png";
     public const string ICONE_DASH_DESLIGADO  = "Assets/Sprites/icone_dash_desligado_16x16.png";
     public const string ICONE_BLOQUEADO = "Assets/Sprites/icone_bloqueado_16x16.png";
-    public const string BATERIA_JOGO    = "Assets/Sprites/Bateria.png#Icon10_35_0";
+    public const string BATERIA_JOGO    = "Assets/Sprites/bateria_neon_20x30.png";
     public const string VIDA_CHEIA      = PASTA + "vida_cheia_12x12.png";
     public const string VIDA_VAZIA      = PASTA + "vida_vazia_12x12.png";
     public const string VIDA_PERDER     = PASTA + "vida_perder_12x12_4frames.png";

@@ -1,7 +1,5 @@
 // =====================================================================
-//  SCRIPT Trator/Robo
-//
-// O robo anda até nao conseguir mais - 
+//  SCRIPT Trator/Robo - anda enquanto detetar chao e nao houver impedições
 // =====================================================================
 
 using UnityEngine;
@@ -11,6 +9,10 @@ public class Trator : MonoBehaviour
 {
     public float velocidade = 2f;
     public bool comecaParaDireita = true;  
+
+    [Header("Queda")]
+    [Tooltip("Aceleração da queda no início do jogo, até tocar no chão (Tag Ground)")]
+    public float gravidade = 20f;
 
     [Header("Chão")]
     [Tooltip("Até que distância abaixo das rodas procura o chão")]
@@ -25,6 +27,8 @@ public class Trator : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private Rigidbody2D rb;
     private float direcao;
+    private float velocidadeQueda = 0f;   // aumenta enquanto cai (como a gravidade real)
+    private bool noChao = false;          // false = ainda está a cair; true = já anda
     private bool aMexer = false;
     private GameObject[] obstaculos = new GameObject[0];
 
@@ -64,6 +68,13 @@ public class Trator : MonoBehaviour
     {
         aMexer = false;
 
+        // cai até atingir o chao 
+        if (!noChao)
+        {
+            Cair();
+            return;
+        }
+
         if (!PodeAndar(direcao))
         {
             direcao = -direcao;
@@ -89,7 +100,26 @@ public class Trator : MonoBehaviour
 
     // =========================== Funções ===========================
 
-    enum Lado { Esquerda, Direita }
+    // Apenas acontece no inicio  porque o sprite é colocado no ar
+    void Cair()
+    {
+        velocidadeQueda += gravidade * Time.fixedDeltaTime;
+        float passo = velocidadeQueda * Time.fixedDeltaTime;   // valor da descida
+
+        float distancia;
+        if (HaChao(Lado.Centro, passo, out distancia))
+        {
+            Mover(Vector2.down * distancia);
+            noChao = true;
+            velocidadeQueda = 0f;
+        }
+        else
+        {
+            Mover(Vector2.down * passo);   // desce
+        }
+    }
+
+    enum Lado { Esquerda, Centro, Direita }
     bool PodeAndar(float dir)
     {
         bool temChao = HaChao(dir > 0f ? Lado.Direita : Lado.Esquerda);
@@ -140,19 +170,28 @@ public class Trator : MonoBehaviour
         return false;
     }
 
-    bool HaChao(Lado lado)
+    bool HaChao(Lado lado) // há chao ?
     {
+        return HaChao(lado, alcanceChao, out _);
+    }
 
+    bool HaChao(Lado lado, float alcance, out float distancia) // faz um raycast para baixo e ve se encontra o chão
+    {
         Bounds b = spriteRenderer.bounds;
-        float x = lado == Lado.Esquerda ? b.min.x : b.max.x;
+        float x = lado == Lado.Esquerda ? b.min.x : lado == Lado.Direita ? b.max.x : b.center.x;
         Vector2 origem = new Vector2(x, b.min.y + 0.05f);
 
-        RaycastHit2D[] hits = Physics2D.RaycastAll(origem, Vector2.down, alcanceChao + 0.05f);
+        RaycastHit2D[] hits = Physics2D.RaycastAll(origem, Vector2.down, alcance + 0.05f);
         foreach (RaycastHit2D hit in hits)
         {
             if (hit.collider.CompareTag("Ground"))
+            {
+                distancia = Mathf.Max(0f, hit.distance - 0.05f);
                 return true;
+            }
         }
+
+        distancia = 0f;
         return false;
     }
 

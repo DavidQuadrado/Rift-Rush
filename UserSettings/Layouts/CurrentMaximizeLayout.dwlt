@@ -24,7 +24,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 112}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 428
+  controlID: 1741
   draggingID: 0
 --- !u!114 &2
 MonoBehaviour:
@@ -155,7 +155,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 112}
   m_MaxSize: {x: 16192, y: 16192}
   vertical: 1
-  controlID: 429
+  controlID: 1742
   draggingID: 0
 --- !u!114 &4
 MonoBehaviour:
@@ -181,7 +181,7 @@ MonoBehaviour:
   m_MinSize: {x: 200, y: 56}
   m_MaxSize: {x: 16192, y: 8096}
   vertical: 0
-  controlID: 430
+  controlID: 1743
   draggingID: 0
 --- !u!114 &5
 MonoBehaviour:
@@ -250,17 +250,18 @@ MonoBehaviour:
   m_SceneHierarchy:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
-      m_SelectedIDs:
-      - m_Data: 34624
+      m_SelectedIDs: []
       m_LastClickedID:
         m_Data: 0
       m_ExpandedIDs:
-      - m_Data: -34522
-      - m_Data: -19500
-      - m_Data: -15470
-      - m_Data: -13914
-      - m_Data: -13674
+      - m_Data: -50338
+      - m_Data: -44982
+      - m_Data: -17532
+      - m_Data: -8776
+      - m_Data: -8576
+      - m_Data: -2840
       - m_Data: -1356
+      - m_Data: 51074
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -812,9 +813,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 25.38318, y: 23.362972, z: 0.34146664}
+    m_Target: {x: 4.9223084, y: 3.152125, z: 0.42780188}
     speed: 2
-    m_Value: {x: 25.38318, y: 23.362972, z: 0.34146664}
+    m_Value: {x: 4.9373717, y: 3.2315829, z: 0.42602065}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -864,9 +865,9 @@ MonoBehaviour:
     speed: 2
     m_Value: {x: 0, y: 0, z: 0, w: 1}
   m_Size:
-    m_Target: 12.413534
+    m_Target: 3.7801375
     speed: 2
-    m_Value: 12.413534
+    m_Value: 3.958259
   m_Ortho:
     m_Target: 1
     speed: 2
@@ -921,10 +922,10 @@ MonoBehaviour:
     m_TextWithWhitespace: "Animator\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 314.4
-    y: 79.200005
-    width: 856.4
-    height: 292.4
+    x: 394
+    y: 79
+    width: 1070
+    height: 499
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -1011,14 +1012,14 @@ MonoBehaviour:
       e31: 0
       e32: 0
       e33: 1
-    - e00: 0.98
+    - e00: 0.81218034
       e01: 0
       e02: 0
-      e03: -34
+      e03: 54.420143
       e10: 0
-      e11: 0.98
+      e11: 0.81218034
       e12: 0
-      e13: 121.9
+      e13: 205.9581
       e20: 0
       e21: 0
       e22: 1
@@ -1044,9 +1045,9 @@ MonoBehaviour:
       e32: 0
       e33: 1
   m_PreviewAnimator: {fileID: 0}
-  m_AnimatorController: {fileID: 9100000, guid: 808c66e46a9ba6948bbf3523ff0980b1, type: 2}
+  m_AnimatorController: {fileID: 9100000, guid: a24ab6dac352e2a4286423670a81cf50, type: 2}
   m_BreadCrumbs:
-  - m_Target: {fileID: 4547096546538711064, guid: 808c66e46a9ba6948bbf3523ff0980b1, type: 2}
+  - m_Target: {fileID: 796049751808460602, guid: a24ab6dac352e2a4286423670a81cf50, type: 2}
     m_ScrollPosition: {x: 0, y: 0}
   stateMachineGraph: {fileID: 0}
   stateMachineGraphGUI: {fileID: 0}
@@ -1080,10 +1081,10 @@ MonoBehaviour:
     m_TextWithWhitespace: "Animation\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 314.4
-    y: 79.200005
-    width: 856.4
-    height: 292.4
+    x: 394
+    y: 79
+    width: 1070
+    height: 499
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -1176,7 +1177,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/Scripts
+    - Assets/Sprites
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -1186,7 +1187,7 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets/Scripts
+  - Assets/Sprites
   m_LastFoldersGridSize: -1
   m_LastProjectPath: C:\Users\David Quadrado\Desktop\Unity Works\Rift Rush
   m_LockTracker:
@@ -1195,18 +1196,18 @@ MonoBehaviour:
   m_FolderTreeState:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs:
-    - m_Data: 49334
+    - m_Data: 50768
     m_LastClickedID:
-      m_Data: 49334
+      m_Data: 50768
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 49060
-    - m_Data: 49334
-    - m_Data: 55448
+    - m_Data: 50490
+    - m_Data: 50492
+    - m_Data: 50494
     m_RenameOverlay:
       m_UserAcceptedRename: 0
-      m_Name: Icones
-      m_OriginalName: Icones
+      m_Name: 
+      m_OriginalName: 
       m_EditFieldRect:
         serializedVersion: 2
         x: 0
@@ -1214,10 +1215,10 @@ MonoBehaviour:
         width: 0
         height: 0
       m_UserData:
-        m_Data: 55584
+        m_Data: 0
       m_IsWaitingForDelay: 0
       m_IsRenaming: 0
-      m_OriginalEventType: 0
+      m_OriginalEventType: 11
       m_IsRenamingFilename: 1
       m_TrimLeadingAndTrailingWhitespace: 0
       m_ClientGUIView: {fileID: 11}
@@ -1235,7 +1236,9 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 49060
+    - m_Data: 50490
+    - m_Data: 50492
+    - m_Data: 50494
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1262,13 +1265,13 @@ MonoBehaviour:
       m_Icon: {fileID: 0}
       m_ResourceFile: 
   m_ListAreaState:
-    m_SelectedInstanceIDs:
-    - m_Data: 34624
-    m_LastClickedInstanceID: 34624
+    m_SelectedInstanceIDs: []
+    m_LastClickedInstanceID: 0
     m_HadKeyboardFocusLastEvent: 1
     m_ExpandedInstanceIDs:
     - m_Data: 53728
     - m_Data: 53698
+    - m_Data: 50818
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 

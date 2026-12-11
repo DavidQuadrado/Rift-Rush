@@ -2573,7 +2573,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -4530,7 +4530,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -26994,7 +26994,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -27478,7 +27478,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -45279,7 +45279,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -45941,7 +45941,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

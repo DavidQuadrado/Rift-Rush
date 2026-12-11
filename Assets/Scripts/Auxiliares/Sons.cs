@@ -45,7 +45,7 @@ public static class Sons
     // Música
     public static string VITORIA        = PASTA + "Musica/vitoria.wav";
     public static string MUSICA_MENU    = PASTA + "Musica/musica_menu.ogg";
-    public static string MUSICA_NIVEL   = PASTA + "Musica/musica_nivel.ogg";
+    public static string MUSICA_NIVEL   = PASTA + "Musica/musica_nivel_acao_rock.ogg"; // musica gameplay
     public static string[] cenasDoMenu = { "MainMenu" };
 
     // =========================== VOLUMES ===========================

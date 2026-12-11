@@ -1,24 +1,32 @@
+// =====================================================================
+//  SCRIPT IconesNoTexto
+// =====================================================================
+
 using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Põe imagens (botões do comando) dentro de um texto TextMeshPro.
-// No texto fica um espaço vazio e a imagem é desenhada por cima, nesse sítio.
-// Adicionado sozinho por TeclasUI.Escrever; não precisas de o pôr em nada.
 [RequireComponent(typeof(TMP_Text))]
 public class IconesNoTexto : MonoBehaviour
 {
+
     [Tooltip("Tamanho da imagem em relação ao tamanho da letra")]
     public float tamanho = 1.25f;
 
+    // =========================== Variáveis ===========================
+
     TMP_Text texto;
-    readonly List<Image> imagens = new List<Image>();
-    readonly List<int> indices = new List<int>();     // posição de cada marca no texto
+    readonly List<Image> imagens = new List<Image>(); 
+    readonly List<int> indices = new List<int>();
     readonly List<Sprite> sprites = new List<Sprite>();
 
+    // =========================== Eventos ===========================
+
     void Awake() { texto = GetComponent<TMP_Text>(); }
+
+    // =========================== Funções ===========================
 
     public void Definir(string conteudo)
     {
@@ -31,6 +39,7 @@ public class IconesNoTexto : MonoBehaviour
         while (i < conteudo.Length)
         {
             char c = conteudo[i];
+
             if (c == TeclasUI.INICIO)
             {
                 int fim = conteudo.IndexOf(TeclasUI.FIM, i + 1);
@@ -39,7 +48,6 @@ public class IconesNoTexto : MonoBehaviour
                 Sprite s = TeclasUI.SpriteDe(controlo);
                 if (s != null)
                 {
-                    // marca invisível + espaço para a imagem
                     sb.Append("<color=#00000000>");
                     indices.Add(sb.Length);
                     sprites.Add(s);
@@ -56,7 +64,6 @@ public class IconesNoTexto : MonoBehaviour
         texto.richText = true;
         texto.text = sb.ToString();
 
-        // cria / esconde as imagens necessárias
         while (imagens.Count < sprites.Count)
         {
             GameObject go = new GameObject("Icone Botao", typeof(RectTransform), typeof(Image));
@@ -82,8 +89,7 @@ public class IconesNoTexto : MonoBehaviour
         if (sprites.Count > 0) Posicionar();
     }
 
-    // Põe cada imagem em cima do espaço que lhe foi guardado no texto
-    void Posicionar()
+    void Posicionar() // posiciona as imagens 
     {
         TMP_TextInfo info = texto.textInfo;
         if (info == null) return;
@@ -107,7 +113,7 @@ public class IconesNoTexto : MonoBehaviour
             rt.localScale = Vector3.one;
             k++;
         }
-        // marcas que não apareceram (ex.: texto cortado) ficam escondidas
+        
         for (int j = k; j < sprites.Count && j < imagens.Count; j++)
             imagens[j].enabled = false;
         for (int j = 0; j < k; j++)

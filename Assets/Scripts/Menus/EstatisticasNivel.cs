@@ -1,14 +1,20 @@
+// =====================================================================
+//  SCRIPT EstatisticasNivel
+// =====================================================================
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Conta o tempo do nível e as baterias apanhadas (usado nos menus de Pausa e de Vitória).
-// Cria-se sozinho quando o jogo arranca: não é preciso pô-lo em nenhum objeto.
 public class EstatisticasNivel : MonoBehaviour
 {
+    // =========================== Variáveis ===========================
+
     public static float Tempo { get; private set; }
     public static int TotalBaterias { get; private set; }
 
     static EstatisticasNivel instancia;
+
+    // =========================== Criação ===========================
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Criar()
@@ -21,19 +27,21 @@ public class EstatisticasNivel : MonoBehaviour
         SceneManager.sceneLoaded += (cena, modo) => { if (instancia != null) instancia.Reiniciar(); };
     }
 
-    void Reiniciar()
+    void Reiniciar() // Define o tempo a zero e conta o numero de baterias no nivel
     {
         Tempo = 0f;
         TotalBaterias = FindObjectsByType<Bateria>(FindObjectsSortMode.None).Length;
     }
 
+    // =========================== Eventos ===========================
+
     void Update()
     {
-        // Time.deltaTime pára quando o jogo está em pausa (timeScale = 0)
         Tempo += Time.deltaTime;
     }
 
-    // Baterias apanhadas = as que existiam no início menos as que ainda estão no nível
+    // =========================== Funções ===========================
+
     public static int BateriasApanhadas
     {
         get

@@ -1,8 +1,10 @@
+// =====================================================================
+//  SCRIPT SpritesDosCaminhos
+// =====================================================================
+
 using System.Collections.Generic;
 using UnityEngine;
 
-// Lista "caminho -> sprite" usada só na build do jogo (fora do editor não se pode ler
-// uma sprite pelo caminho). É criada sozinha antes da build e apagada a seguir.
 public class SpritesDosCaminhos : ScriptableObject
 {
     public const string NOME = "RiftRush_SpritesBotoes";

@@ -1,12 +1,16 @@
+// =====================================================================
+//  SCRIPT Definicoes
+// =====================================================================
+
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Painel de definições (Settings), usado no Menu Inicial e no Menu de Pausa.
-// Guarda as escolhas no PlayerPrefs, por isso ficam gravadas entre sessões.
 public class Definicoes : MonoBehaviour
 {
+    // =========================== Variáveis ===========================
+
     const string CHAVE_VOLUME = "rr_volume";
     const string CHAVE_SOM = "rr_som";
 
@@ -18,17 +22,18 @@ public class Definicoes : MonoBehaviour
     [Tooltip("Ação do Input System para fechar o painel (Esc / Button East)")]
     public string acaoVoltar = Controls.CANCEL;
 
-    // Avisa quem estiver interessado (ex.: ícone do som no Menu Inicial)
     public static event Action AoMudarSom;
 
+  
     Action aoFechar;
 
-    // frame em que o painel fechou (para o Esc que o fecha não fechar também o menu de pausa)
     public static int FrameFechado { get; private set; } = -1;
-
     public static float Volume => PlayerPrefs.GetFloat(CHAVE_VOLUME, 1f);
     public static bool SomLigado => PlayerPrefs.GetInt(CHAVE_SOM, 1) == 1;
 
+    // =========================== Funções (static: usam-se sem painel aberto) ===========================
+
+    // Quando o jogo arranca, aplica logo o volume gravado
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AplicarAoArrancar()
     {
@@ -55,6 +60,8 @@ public class Definicoes : MonoBehaviour
         Aplicar();
     }
 
+    // =========================== Eventos ===========================
+
     void Awake()
     {
         if (sliderVolume != null) sliderVolume.onValueChanged.AddListener(DefinirVolume);
@@ -63,9 +70,9 @@ public class Definicoes : MonoBehaviour
         if (botaoVoltar != null) botaoVoltar.onClick.AddListener(Fechar);
     }
 
+
     void OnEnable()
     {
-        // mostra os valores atuais sem disparar os eventos
         if (sliderVolume != null) sliderVolume.SetValueWithoutNotify(Volume);
         if (toggleSom != null) toggleSom.SetIsOnWithoutNotify(SomLigado);
         if (toggleEcraInteiro != null) toggleEcraInteiro.SetIsOnWithoutNotify(Screen.fullScreen);

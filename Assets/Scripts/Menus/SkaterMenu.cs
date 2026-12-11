@@ -1,7 +1,9 @@
+// =====================================================================
+//  SCRIPT SkaterMenu - Animação
+// =====================================================================
+
 using UnityEngine;
 
-// Faz um elemento da UI atravessar o ecrã da esquerda para a direita e voltar a entrar pela esquerda
-// (o personagem a andar de skate no Menu Inicial). Usa o tempo real.
 [RequireComponent(typeof(RectTransform))]
 public class SkaterMenu : MonoBehaviour
 {
@@ -10,9 +12,13 @@ public class SkaterMenu : MonoBehaviour
     [Tooltip("Pausa (segundos) fora do ecrã antes de voltar a entrar")]
     public float pausaFora = 1.5f;
 
+    // =========================== Variáveis ===========================
+
     RectTransform rt;
     RectTransform pai;
     float espera;
+
+    // =========================== Eventos ===========================
 
     void Awake()
     {
@@ -31,11 +37,12 @@ public class SkaterMenu : MonoBehaviour
             return;
         }
 
+
         Vector2 p = rt.anchoredPosition;
         p.x += velocidade * Time.unscaledDeltaTime;
         if (p.x > largura + 40f)
         {
-            p.x = -rt.rect.width - 40f;   // volta a entrar pela esquerda
+            p.x = -rt.rect.width - 40f;
             espera = pausaFora;
         }
         rt.anchoredPosition = p;

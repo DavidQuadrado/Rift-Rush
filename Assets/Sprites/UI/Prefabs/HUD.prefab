@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUD
   jogador: {fileID: 0}
-  spriteBateria: {fileID: -1108967064751486826, guid: 899df8b074886d74590e6b213990183c, type: 3}
+  spriteBateria: {fileID: 21300000, guid: 8c8d8ae2a3a045ffbc656b0eff9de5fc, type: 3}
   escala: 4
   posicaoBarra: {x: -580, y: 20}
   duracaoFramePerderVida: 0.08

@@ -1,31 +1,30 @@
+// =====================================================================
+//  SCRIPT TeclasUI
+// =====================================================================
+
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Mostra as imagens dos botões do comando dentro dos textos dos menus.
-// Os caminhos das sprites estão logo abaixo, em "CAMINHOS DAS SPRITES".
-// Botao("buttonSouth") devolve uma marca; Escrever(texto, ...) troca as marcas pelas imagens
-// (cada imagem é um objeto Image posto em cima do texto, no sítio certo).
 public static class TeclasUI
 {
+
     public const char INICIO = '\u0001';
     public const char FIM = '\u0002';
 
-    // ===== CAMINHOS DAS SPRITES =====
-    // Caminho da imagem no projeto (com .png). Se a imagem tiver várias sprites
-    // (Sprite Mode = Multiple), escreve o nome da sprite depois de "#".
-    //   "Assets/Sprites/Botao_A.png"               -> imagem com uma só sprite
-    //   "Assets/Sprites/IconesComando.png#xbox_a"  -> sprite "xbox_a" dentro da imagem
+    // =========================== CAMINHOS DAS SPRITES ===========================
+
     const string ICONES = "Assets/Sprites/IconesComando.png#";
 
     // Xbox / genérico / Switch
-    public static string caminhoA         = ICONES + "xbox_a";     // botão de baixo
-    public static string caminhoB         = ICONES + "xbox_b";     // botão da direita
-    public static string caminhoX         = ICONES + "xbox_x";     // botão da esquerda
-    public static string caminhoY         = ICONES + "xbox_y";     // botão de cima
-    // PlayStation (vazio "" = usa os de cima)
+    public static string caminhoA         = ICONES + "xbox_a";     // botão baixo
+    public static string caminhoB         = ICONES + "xbox_b";     // botão dir
+    public static string caminhoX         = ICONES + "xbox_x";     // botão esq
+    public static string caminhoY         = ICONES + "xbox_y";     // botão cima
+
+    // PlayStation
     public static string caminhoCruz      = ICONES + "ps_cross";
     public static string caminhoCirculo   = ICONES + "ps_circle";
     public static string caminhoQuadrado  = ICONES + "ps_square";
@@ -34,19 +33,22 @@ public static class TeclasUI
     public static string caminhoStart     = ICONES + "btn_menu";   // Start / Menu / Options
     public static string caminhoDPad      = ICONES + "dpad";       // setas do comando
     public static string caminhoAnalogico = ICONES + "lstick";     // analógico esquerdo
-    // =================================
 
-    // Todos os caminhos (usado para pôr as sprites na build do jogo)
+    // =========================== Funções ===========================
+
     public static string[] TodosCaminhos()
     {
         return new[] { caminhoA, caminhoB, caminhoX, caminhoY, caminhoCruz, caminhoCirculo, caminhoQuadrado,
                        caminhoTriangulo, caminhoStart, caminhoDPad, caminhoAnalogico };
     }
 
+    // =========================== Variáveis ===========================
+
     static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
 
-    // Chamado quando as sprites mudam (os menus voltam a escrever as teclas)
     public static event System.Action AoMudarSprites;
+
+    // =========================== Funções ===========================
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reiniciar()
@@ -60,8 +62,6 @@ public static class TeclasUI
         cache.Clear();
         AoMudarSprites?.Invoke();
     }
-
-    // Sprite de um botão do comando, ou null se não existir nesse caminho
     public static Sprite SpriteDe(string controlo)
     {
         if (string.IsNullOrEmpty(controlo)) return null;
@@ -69,10 +69,10 @@ public static class TeclasUI
         bool ps = DispositivoAtual.Atual == DispositivoAtual.Tipo.PlayStation;
         switch (controlo.StartsWith("dpad") ? "dpad" : controlo)
         {
-            case "buttonSouth": caminho = ps && caminhoCruz != ""      ? caminhoCruz      : caminhoA; break;
-            case "buttonEast":  caminho = ps && caminhoCirculo != ""   ? caminhoCirculo   : caminhoB; break;
-            case "buttonWest":  caminho = ps && caminhoQuadrado != ""  ? caminhoQuadrado  : caminhoX; break;
-            case "buttonNorth": caminho = ps && caminhoTriangulo != "" ? caminhoTriangulo : caminhoY; break;
+            case "buttonSouth": caminho = ps && caminhoCruz != ""      ? caminhoCruz      : caminhoA; break;   // baixo: A / ✕
+            case "buttonEast":  caminho = ps && caminhoCirculo != ""   ? caminhoCirculo   : caminhoB; break;   // direita: B / ○
+            case "buttonWest":  caminho = ps && caminhoQuadrado != ""  ? caminhoQuadrado  : caminhoX; break;   // esquerda: X / □
+            case "buttonNorth": caminho = ps && caminhoTriangulo != "" ? caminhoTriangulo : caminhoY; break;   // cima: Y / △
             case "start":       caminho = caminhoStart; break;
             case "dpad":        caminho = caminhoDPad; break;
             case "leftStick":   caminho = caminhoAnalogico; break;
@@ -84,14 +84,11 @@ public static class TeclasUI
         if (!cache.TryGetValue(caminho, out s))
         {
             s = Carregar(caminho);
-            cache[caminho] = s;   // guarda também quando não existe, para não procurar sempre
+            cache[caminho] = s;
         }
         return s;
     }
 
-    // No editor lê a sprite diretamente do caminho.
-    // Na build do jogo, as sprites destes caminhos são guardadas sozinhas
-    // (ver Assets/Editor/IncluirBotoesNaBuild.cs) e lidas daqui.
     static Sprite Carregar(string caminho)
     {
 #if UNITY_EDITOR
@@ -106,7 +103,6 @@ public static class TeclasUI
     }
 
 #if UNITY_EDITOR
-    // Lê a sprite do caminho ("imagem.png" ou "imagem.png#nome_da_sprite")
     public static Sprite CarregarNoEditor(string caminho)
     {
         int cardinal = caminho.IndexOf('#');
@@ -116,7 +112,6 @@ public static class TeclasUI
         Sprite s = LerSprite(ficheiro, nome);
         if (s != null) return s;
 
-        // Não está nesse caminho (ex.: a imagem mudou de pasta): procura-a pelo nome do ficheiro
         string nomeFicheiro = System.IO.Path.GetFileName(ficheiro);
         foreach (string guid in UnityEditor.AssetDatabase.FindAssets(System.IO.Path.GetFileNameWithoutExtension(ficheiro)))
         {
@@ -143,7 +138,6 @@ public static class TeclasUI
     }
 #endif
 
-    // Sprite do primeiro botão do comando ligado a uma ação (ex.: "Player/Interact")
     public static Sprite SpriteDaAcao(string nomeAcao)
     {
         InputAction acao = Controls.GetAction(nomeAcao);
@@ -158,7 +152,6 @@ public static class TeclasUI
         return null;
     }
 
-    // Botão do comando para pôr num texto: imagem (se houver) ou nome
     public static string Botao(string controlo)
     {
         if (SpriteDe(controlo) != null)
@@ -193,7 +186,7 @@ public static class TeclasUI
         }
     }
 
-    // Escreve um texto que pode ter botões (marcas de Botao) e mostra as imagens
+
     public static void Escrever(TMP_Text t, string texto)
     {
         if (t == null) return;
@@ -206,8 +199,6 @@ public static class TeclasUI
         icones.Definir(texto);
     }
 
-    // Rodapé dos menus (Tecla navigate / Tecla select / Tecla back):
-    // com o comando mostra o D-Pad, A e B; com o teclado volta a ↑↓, Enter e Esc.
     public static void AtualizarRodape(Transform raiz)
     {
         if (raiz == null) return;
@@ -220,12 +211,12 @@ public static class TeclasUI
             else if (t.name == "Tecla back")   { teclado = "Esc";          botao = "buttonEast"; }
             else continue;
 
+
             TMP_Text texto = t.GetComponentInChildren<TMP_Text>(true);
             if (texto == null) continue;
             bool imagem = comando && SpriteDe(botao) != null;
             Escrever(texto, comando ? Botao(botao) : teclado);
 
-            // com a imagem do botão, esconde a moldura da tecla
             Image moldura = t.GetComponent<Image>();
             if (moldura != null) moldura.enabled = !imagem;
         }
